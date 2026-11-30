@@ -98,7 +98,7 @@ sql.init:
 datasource:
   url: jdbc:h2:mem:testdb
   username: sa
-  password: sa123#
+  password: ""
   driverClassName: org.h2.Driver
 jpa:
   hibernate.ddl-auto: create-drop
