@@ -1,7 +1,7 @@
 HELP.md
 .DS_Store
-.metadata/
-target/
+
+/.metadata/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
