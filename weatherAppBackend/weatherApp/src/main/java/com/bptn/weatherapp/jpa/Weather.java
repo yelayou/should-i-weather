@@ -2,13 +2,14 @@ package com.bptn.weatherapp.jpa;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import java.sql.Timestamp;
 
 import java.math.BigDecimal;
-import java.sql.Timestamp;
+import java.io.Serializable;
 
 @Entity
 @Table(name="\"Weather\"")
-public class Weather {
+public class Weather implements Serializable{
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -58,9 +59,12 @@ public class Weather {
 
     @ManyToOne
     @JsonIgnore
-    @JoinColumn(name="\"userId\"")
+    @JoinColumn(name="\"cityId\"")
     private City city;
-
+	
+	@ManyToOne
+    @JsonIgnore
+    @JoinColumn(name="\"userId\"")
     private User user;
 
     public Weather() {
