@@ -59,26 +59,6 @@ spring:
 
 ---
 
-# Prod Profile
-server:
-  port: 8080
-
-spring:
-  config:
-    activate:
-      on-profile: prod
-  datasource:
-    url: jdbc:postgresql://<replace cloud DB host>:<replace cloud DB port>/weatherDB
-    username: <please add your cloud DB username>
-    password: <please add your cloud DB password>
-    hikari:
-      maximum-pool-size: 2
-  jpa:
-    hibernate:
-      ddl-auto: validate
-
----
-
 # Test Profile
 server:
   port: 8080

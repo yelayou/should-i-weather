@@ -37,3 +37,4 @@ build/
 
 ### App secrets ###
 config.yml
+src/main/resources/application-prod.yml
