@@ -24,7 +24,7 @@ public class User implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name="userId")
+    @Column(name="\"userId\"")
     @JsonProperty(access = Access.WRITE_ONLY)
     private Integer userId;
 
