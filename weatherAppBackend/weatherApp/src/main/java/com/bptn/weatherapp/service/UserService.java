@@ -6,15 +6,22 @@ import java.time.Instant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.bptn.weatherapp.jpa.User;
 import com.bptn.weatherapp.exception.domain.EmailExistException;
+import com.bptn.weatherapp.exception.domain.EmailNotVerifiedException;
 import com.bptn.weatherapp.exception.domain.UserNotFoundException;
 import com.bptn.weatherapp.exception.domain.UsernameExistException;
+import com.bptn.weatherapp.provider.ResourceProvider;
 import com.bptn.weatherapp.repository.UserRepository;
+import com.bptn.weatherapp.security.JwtService;
 
 @Service
 public class UserService {
@@ -29,6 +36,15 @@ public class UserService {
 
     @Autowired
     PasswordEncoder passwordEncoder;
+
+    @Autowired
+    AuthenticationManager authenticationManager;
+
+    @Autowired
+    JwtService jwtService;
+
+    @Autowired
+    ResourceProvider provider;
 
     public void validateUsernameAndEmail(String username, String emailId) {
         if (userRepository.findByUsername(username).isPresent()) {
@@ -66,5 +82,36 @@ public class UserService {
 
         user.setEmailVerified(true);
         userRepository.save(user);
+    }
+
+    public static User isEmailVerified(User user) {
+        if (user.getEmailVerified().equals(false)) {
+            throw new EmailNotVerifiedException("Email requires verification: " + user.getEmailId());
+        }
+
+        return user;
+    }
+
+    private Authentication authenticate(String username, String password) {
+        UsernamePasswordAuthenticationToken authenticationToken =
+                new UsernamePasswordAuthenticationToken(username, password);
+        return authenticationManager.authenticate(authenticationToken);
+    }
+
+    public User authenticate(User user) {
+        authenticate(user.getUsername(), user.getPassword());
+
+        User authenticatedUser = userRepository.findByUsername(user.getUsername())
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + user.getUsername()));
+        return isEmailVerified(authenticatedUser);
+    }
+
+    public HttpHeaders generateJwtHeader(String username) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(
+                HttpHeaders.AUTHORIZATION,
+                provider.getJwtPrefix() + jwtService.generateJwtToken(username, provider.getJwtExpiration())
+        );
+        return headers;
     }
 }
