@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.bptn.weatherapp.jpa.User;
@@ -65,5 +66,14 @@ public class UserController {
         logger.debug("Sending Reset Password Email, emailId: {}", emailId);
 
         this.userService.sendResetPasswordEmail(emailId);
+    }
+
+    @PostMapping("/reset")
+    public void passwordReset(@RequestParam String password) {
+
+        /* The guide also logs the new password here; left out so plaintext passwords never reach the logs. */
+        logger.debug("Resetting Password");
+
+        this.userService.resetPassword(password);
     }
 }
