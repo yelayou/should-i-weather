@@ -114,4 +114,11 @@ public class UserService {
         );
         return headers;
     }
+
+    public void sendResetPasswordEmail(String emailId) {
+        userRepository.findByEmailId(emailId).ifPresentOrElse(
+                emailService::sendResetPasswordEmail,
+                () -> logger.debug("Email ID does not exist: {}", emailId)
+        );
+    }
 }
