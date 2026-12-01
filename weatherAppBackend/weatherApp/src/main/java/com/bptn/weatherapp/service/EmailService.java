@@ -51,6 +51,17 @@ public class EmailService {
         );
     }
 
+    @Async
+    public void sendResetPasswordEmail(User user) {
+        sendEmail(
+                user,
+                this.provider.getClientResetParam(),
+                "reset_password",
+                "Reset your password",
+                this.provider.getClientResetExpiration()
+        );
+    }
+
     private void sendEmail(User user, String clientParam, String templateName, String emailSubject, long expiration) {
         try {
             Context context = new Context();
