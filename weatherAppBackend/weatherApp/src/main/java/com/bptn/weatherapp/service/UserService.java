@@ -2,6 +2,7 @@ package com.bptn.weatherapp.service;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -116,10 +117,14 @@ public class UserService {
     }
 
     public void sendResetPasswordEmail(String emailId) {
-        userRepository.findByEmailId(emailId).ifPresentOrElse(
-                emailService::sendResetPasswordEmail,
-                () -> logger.debug("Email ID does not exist: {}", emailId)
-        );
+
+        Optional<User> opt = this.userRepository.findByEmailId(emailId);
+
+        if (opt.isPresent()) {
+            this.emailService.sendResetPasswordEmail(opt.get());
+        } else {
+            logger.debug("Email ID does not exist: {}", emailId);
+        }
     }
 
     public void resetPassword(String password) {
