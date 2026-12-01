@@ -77,6 +77,11 @@
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-core</artifactId>
 		</dependency>
+		<!-- Spring Boot 4 moved WebClient.Builder auto-configuration out of webflux into its own starter (used by WebClientConfig) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webclient</artifactId>
+		</dependency>
 		<!-- WebAuthenticationDetailsSource used by JwtAuthorizationFilter -->
 		<dependency>
 			<groupId>org.springframework.security</groupId>
