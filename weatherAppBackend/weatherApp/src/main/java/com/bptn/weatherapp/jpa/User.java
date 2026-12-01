@@ -54,6 +54,10 @@ public class User implements Serializable {
     @OneToMany(mappedBy="user", fetch=FetchType.EAGER)
     private List<Weather> weathers;
 
+    @JsonIgnore
+    @OneToMany(mappedBy="user", fetch=FetchType.EAGER)
+    private List<FavouriteCity> favouriteCities;
+
     public User() {
     }
 
@@ -135,6 +139,14 @@ public class User implements Serializable {
 
 	public void setWeathers(List<Weather> weathers) {
 		this.weathers = weathers;
+	}
+
+	public List<FavouriteCity> getFavouriteCities() {
+		return favouriteCities;
+	}
+
+	public void setFavouriteCities(List<FavouriteCity> favouriteCities) {
+		this.favouriteCities = favouriteCities;
 	}
 
 	@Override

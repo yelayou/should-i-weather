@@ -58,6 +58,10 @@ public class ResourceProvider {
 	@Value("${h2.server.params}")
 	private String[] h2ServerParams;
 
+	/* Defaults to 8 so the app still starts if a local config.yml doesn't have the key yet. */
+	@Value("${favourite.cities.max:8}")
+	private int maxFavouriteCities;
+
 	public String getJwtSecret() {
 		return jwtSecret;
 	}
@@ -120,5 +124,9 @@ public class ResourceProvider {
 
 	public String[] getH2ServerParams() {
 		return h2ServerParams;
+	}
+
+	public int getMaxFavouriteCities() {
+		return maxFavouriteCities;
 	}
 }
