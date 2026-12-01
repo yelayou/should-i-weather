@@ -37,6 +37,7 @@ build/
 
 ### App secrets ###
 config.yml
+src/main/resources/application-prod.yml
 
 ### Local environment variables (secrets) ###
 .env
