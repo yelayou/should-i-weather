@@ -89,8 +89,8 @@ public class WeatherService {
         weather.setTempMax(rootNode.get("main").get("temp_max").decimalValue());
         weather.setTempMin(rootNode.get("main").get("temp_min").decimalValue());
         weather.setVisibility(rootNode.get("visibility").decimalValue());
-        weather.setWindDirection(rootNode.get("wind").get("speed").decimalValue());
-        weather.setWindSpeed(rootNode.get("wind").get("deg").decimalValue());
+        weather.setWindDirection(rootNode.get("wind").get("deg").decimalValue());
+        weather.setWindSpeed(rootNode.get("wind").get("speed").decimalValue());
         weather.setUpdatedOn(new Timestamp(System.currentTimeMillis()));
 
         Optional<City> optCity =this.cityRepository.findByWeatherCityId(rootNode.get("id").asInt());
