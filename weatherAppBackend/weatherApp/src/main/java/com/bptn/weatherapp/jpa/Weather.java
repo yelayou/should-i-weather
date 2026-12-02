@@ -58,7 +58,6 @@ public class Weather implements Serializable{
     private BigDecimal windSpeed;
 
     @ManyToOne
-    @JsonIgnore
     @JoinColumn(name="\"cityId\"")
     private City city;
 	
