@@ -3,7 +3,7 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import BPTN from "../images/BPTN.png";
 import toast from "react-hot-toast";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AiFillEye, AiFillEyeInvisible } from "react-icons/ai";
 import {
 	USERNAME_MIN_LENGTH,
@@ -17,14 +17,16 @@ import { AppContext } from "../Context/AppContext";
 const Login = () => {
   const [open, setOpen] = useState(false);
   const appContext = useContext(AppContext);
+  const navigate = useNavigate();
 
   const onFormSubmit = async (values, actions) => {
     
     const apiResponse = await loginApi(values.username, values.password);
     const payLoad = apiResponse.payLoad;
     if (apiResponse.status === 1) {
-      appContext.setSession(payLoad);
+      appContext.setSession(payLoad); // storing the token and username into cookies
       console.log(payLoad);
+      navigate("/");
       toast("Login successful");
     } else {
       actions.resetForm();
