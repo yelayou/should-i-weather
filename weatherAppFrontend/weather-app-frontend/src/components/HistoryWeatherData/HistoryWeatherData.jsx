@@ -4,6 +4,7 @@ import { getHistoryWeatherDataApi } from "../../util/ApiUtil";
 import LoadingIndicator from "../LoadingIndicator/LoadingIndicator";
 import DisplayWeatherData from "../CurrentWeatherData/DisplayWeatherData";
 import NoHistoryWeatherPresent from "./NoHistoryWeatherPresent";
+import TokenExpirationPage from "./TokenExpirationPage";
 
 const HistoryWeatherData = ({ currentUser }) => {
 	const [results, setResults] = useState([]);
