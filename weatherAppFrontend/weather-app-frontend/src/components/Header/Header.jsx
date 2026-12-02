@@ -15,6 +15,7 @@ const Header = (props) => {
             <nav className="flex items-center justify-between flex-wrap bg-white/30 p-6 border-b border-indigo-700 shadow-lg">
                 <div className="block lg:hidden">
                     <button
+                        type="button"
                         className="flex items-center px-3 py-2 border rounded text-purple-800 border-gray-900 hover:text-black hover:border-white"
                         onClick={() => setShowMenu(!showMenu)}
                     >

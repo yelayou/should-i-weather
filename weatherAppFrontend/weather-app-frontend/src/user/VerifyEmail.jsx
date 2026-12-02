@@ -69,7 +69,7 @@ const VerifyEmail = () => {
 								<ErrorMessage name="verificationCode" />
 							</div>
 							<br />
-							<button className="px-2 py-2 text-white bg-indigo-600 rounded">
+							<button type="submit" className="px-2 py-2 text-white bg-indigo-600 rounded">
 								Verify Email
 							</button>
 							<br />

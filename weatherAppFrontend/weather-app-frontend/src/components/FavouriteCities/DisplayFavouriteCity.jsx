@@ -35,6 +35,7 @@ const DisplayFavouriteCity = ({ favouriteCity, currentUser, loadOnDelete }) => {
         </div>
         {loadOnDelete && (
           <button
+            type="button"
             onClick={deleteCity}
             disabled={deleting}
             title="Remove from favourites"
