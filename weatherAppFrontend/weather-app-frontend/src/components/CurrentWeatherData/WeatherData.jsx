@@ -1,4 +1,7 @@
 const WeatherData = () => {
+  if(tokenExpired){
+    return <TokenExpirationPage />;
+  }
   return <div>Live Weather Data</div>;
 };
 
