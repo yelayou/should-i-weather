@@ -1,0 +1,73 @@
+// here we import axios and call all the APIs used in the backend
+import axios from "axios";
+import { API_BASE_URL } from "../common/constants";
+
+// Note the space after "Bearer" - the backend expects "Bearer <token>"
+export const frameToken = (token) => `Bearer ${token}`;
+
+const frameResponse = (
+  reqStatus = 0,
+  reqPayLoad = "Invalid request. Please try again later."
+) => {
+  return {
+    status: reqStatus,
+    payLoad: reqPayLoad,
+  };
+};
+
+export const signUpApi = async (
+  firstName,
+  lastName,
+  username,
+  phone,
+  emailId,
+  password
+) => {
+  let response = frameResponse();
+
+  try {
+    const url = `${API_BASE_URL}/user/signup`;
+    const apiResponse = await axios.post(url, {
+      firstName,
+      lastName,
+      username,
+      phone,
+      emailId,
+      password,
+    });
+    if (apiResponse.status === 200) {
+      response = frameResponse(1);
+    }
+  } catch (err) {
+    if (err.response) {
+      response = frameResponse(0, err.response.data.message);
+    }
+    console.log(err);
+  }
+
+  return response;
+};
+
+export const verifyEmailApi = async (token) => {
+	let response = frameResponse();
+
+	try {
+		const url = `${API_BASE_URL}/user/verify/email`;
+		const headers = { Authorization: `Bearer ${token}` };
+
+		const apiResponse = await axios.get(url, { headers });
+
+		if (apiResponse.status === 200) {
+			response = frameResponse(1, apiResponse.data);
+		}
+	} catch (err) {
+		if (err.response) {
+			response = frameResponse(0, err.response.data.message);
+		} else {
+			console.log(err);
+		}
+	} finally {
+		// eslint-disable-next-line no-unsafe-finally
+		return response;
+	}
+};
