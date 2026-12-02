@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useContext} from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import BPTN from "../images/BPTN.png";
@@ -11,14 +11,27 @@ import {
 	PASSWORD_MIN_LENGTH,
 	PASSWORD_MAX_LENGTH,
 } from "../common/constants";
+import { loginApi } from "../util/ApiUtil";
+import { AppContext } from "../Context/AppContext";
 
 const Login = () => {
-	const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const appContext = useContext(AppContext);
 
-	const onFormSubmit = async (values) => {
-		console.log(values);
-		toast("Login successful. Check console.log for values");
-	};
+  const onFormSubmit = async (values, actions) => {
+    
+    const apiResponse = await loginApi(values.username, values.password);
+    const payLoad = apiResponse.payLoad;
+    if (apiResponse.status === 1) {
+      appContext.setSession(payLoad);
+      console.log(payLoad);
+      toast("Login successful");
+    } else {
+      actions.resetForm();
+      toast(apiResponse.payLoad);
+    }
+  };
+  
 	const toggle = () => {
 		setOpen(!open);
 	};
