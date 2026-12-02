@@ -144,3 +144,22 @@ export const getWeatherDataApi = async (token, location, save) => {
 
 	return apiResponse;
 };
+
+export const getHistoryWeatherDataApi = async (token) => {
+	let response;
+
+	const url = `${API_BASE_URL}/weathers`;
+	const headers = { headers: { Authorization: frameToken(token) } };
+
+	try {
+		const apiResponse = await axios.get(url, headers);
+		if (apiResponse.status === 200) {
+			response = apiResponse.data;
+		}
+	} catch (err) {
+		console.log(err);
+		response = err;
+	}
+
+	return response;
+};
