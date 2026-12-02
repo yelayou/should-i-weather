@@ -73,6 +73,7 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
                 {/* favourite star: yellow when the city is already a favourite */}
                 {currentUser && (
                     <button
+                        type="button"
                         onClick={addFavourite}
                         disabled={saving}
                         title={isFavourite ? "Already in your favourites" : "Add to favourites"}
