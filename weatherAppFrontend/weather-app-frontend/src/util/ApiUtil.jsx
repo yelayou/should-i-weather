@@ -47,3 +47,27 @@ export const signUpApi = async (
 
   return response;
 };
+
+export const verifyEmailApi = async (token) => {
+	let response = frameResponse();
+
+	try {
+		const url = `${API_BASE_URL}/user/verify/email`;
+		const headers = { Authorization: `Bearer ${token}` };
+
+		const apiResponse = await axios.get(url, { headers });
+
+		if (apiResponse.status === 200) {
+			response = frameResponse(1, apiResponse.data);
+		}
+	} catch (err) {
+		if (err.response) {
+			response = frameResponse(0, err.response.data.message);
+		} else {
+			console.log(err);
+		}
+	} finally {
+		// eslint-disable-next-line no-unsafe-finally
+		return response;
+	}
+};
