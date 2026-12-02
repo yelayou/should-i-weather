@@ -1,8 +1,8 @@
 import NoHistoryWeatherPresent from "./NoHistoryWeatherPresent";
-import TokenExpirationPage from "./TokenExpirationPage";
+import TokenExpirationPage from "../TokenExpirationPage/TokenExpirationPage";
 
-const HistoryWeatherData = () => {
-	if(tokenExpired){
+const HistoryWeatherData = ({ tokenExpired }) => {
+	if (tokenExpired) {
 		return <TokenExpirationPage />;
 	}
 	return <NoHistoryWeatherPresent />;
