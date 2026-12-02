@@ -132,3 +132,15 @@ export const loginApi = async (username, password) => {
 	}
 	return response;
 };
+
+export const getWeatherDataapi = async (token, location, save) => {
+	return getWeatherDataApi(token, location, save);
+};
+
+export const getWeatherDataApi = async (token, location, save) => {
+	const url = `${API_BASE_URL}/weather?location=${encodeURIComponent(location)}&save=${save}`;
+	const headers = { headers: { Authorization: frameToken(token) } };
+	const apiResponse = await axios.get(url, headers);
+
+	return apiResponse;
+};
