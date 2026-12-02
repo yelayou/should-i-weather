@@ -154,7 +154,7 @@ const Login = () => {
 					<div className="my-6 space-y-2">
 						<div className="flex items-center justify-center w-full p-2 space-x-4 border rounded-md focus:ring-2 focus:ring-offset-1 dark:border-gray-400 focus:ring-violet-400">
 							<p>Powered by</p>
-							<img className="w-20 h-10" src={BPTN} />
+							<img className="bptn-logo" src={BPTN} alt="BPTN" />
 						</div>
 					</div>
 				</div>
