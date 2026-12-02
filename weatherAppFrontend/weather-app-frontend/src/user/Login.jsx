@@ -76,8 +76,8 @@ const Login = () => {
 					<Form>
 						<div className="mt-4">
 							<label
-								class="block text-purple-700 text-md mb-2 text-left"
-								for="grid-first-name"
+								className="block text-purple-700 text-md mb-2 text-left"
+								htmlFor="username"
 							>
 								Username
 							</label>
@@ -85,6 +85,7 @@ const Login = () => {
 							<div className="flex flex-col items-start">
 								<Field
 									type="text"
+									id="username"
 									name="username"
 									placeholder="Enter your username"
 									className="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
@@ -98,8 +99,8 @@ const Login = () => {
 
 						<div className="mt-4">
 							<label
-								class="block text-purple-700 text-md mb-2 text-left"
-								for="grid-first-name"
+								className="block text-purple-700 text-md mb-2 text-left"
+								htmlFor="password"
 							>
 								Password
 							</label>
@@ -107,6 +108,7 @@ const Login = () => {
 							<div className="flex flex-row items-start">
 								<Field
 									type={open === false ? "password" : "text"}
+									id="password"
 									name="password"
 									placeholder="Enter your password"
 									className="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
