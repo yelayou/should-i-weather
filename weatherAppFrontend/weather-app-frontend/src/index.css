@@ -7,8 +7,15 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-image: url(./images/sky.png);
-  background-size: cover;
+  /* one sky image stretched over the whole window (no tiling), staying put while the page scrolls */
+  background: url(./images/sky.png) center / cover no-repeat fixed;
+}
+
+/* the app fills at least the window; pages use flex-1 to take the space left under the header */
+#root {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
 
 code {

@@ -59,7 +59,7 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
             {/* card top */}
             <div className="flex items-center gap-x-5">
                 {/* icon */}
-                <div className="text-[87px]">
+                <div>
                     <img src={iconUrl} />
                 </div>
                 <div>
@@ -84,7 +84,7 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
                 )}
             </div>
             {/* card body */}
-            <div className="my-20">
+            <div className="my-8">
                 <div className="flex justify-center items-center">
                     {/* temp */}
                     <div className="text-[144px] leading-none font-light">
