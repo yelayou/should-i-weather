@@ -152,7 +152,7 @@ const WeatherData = ({ currentUser }) => {
           </div>
         ) : (
           <div>
-            <DisplayWeatherData apiResponse={data} />
+            <DisplayWeatherData apiResponse={data} currentUser={currentUser} />
           </div>
         )}
       </div>

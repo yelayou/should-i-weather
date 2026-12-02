@@ -10,6 +10,7 @@ import LoadingIndicator from "../components/LoadingIndicator/LoadingIndicator";
 import WeatherData from "../components/CurrentWeatherData/WeatherData";
 import HistoryWeatherData from "../components/HistoryWeatherData/HistoryWeatherData";
 import WelcomePage from "../components/WelcomePage/WelcomePage";
+import FavouriteCities from "../components/FavouriteCities/FavouriteCities";
 
 import { AppContext } from "../Context/AppContext";
 import Header from "../components/Header/Header";
@@ -70,6 +71,14 @@ const App = () => {
           element={
             <Header>
               <WeatherData currentUser={currentUser} />
+            </Header>
+          }
+        />
+        <Route
+          path="/favouriteCities"
+          element={
+            <Header>
+              <FavouriteCities currentUser={currentUser} />
             </Header>
           }
         />
