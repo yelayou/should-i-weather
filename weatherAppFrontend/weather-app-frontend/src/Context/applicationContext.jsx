@@ -1,6 +1,5 @@
-import React from "react";
 import { useCookies } from "react-cookie";
-const AppContext = React.createContext();
+import { AppContext } from "./AppContext";
 
 const AppContextProvider = ({ children }) => {
     const [cookies, setCookie, removeCookie] = useCookies(["userData"]);
