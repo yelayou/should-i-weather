@@ -1,5 +1,7 @@
+import NoHistoryWeatherPresent from "./NoHistoryWeatherPresent";
+
 const HistoryWeatherData = () => {
-  return <div>History Weather Data</div>;
+	return <NoHistoryWeatherPresent />;
 };
 
 export default HistoryWeatherData;
