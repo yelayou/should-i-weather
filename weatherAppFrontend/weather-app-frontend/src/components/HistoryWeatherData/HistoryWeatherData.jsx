@@ -53,6 +53,14 @@ const HistoryWeatherData = ({ currentUser }) => {
 		return <NoHistoryWeatherPresent />;
 	}
 
+	if (loading) {
+		return <LoadingIndicator />;
+	}
+
+	if (tokenExpired || data === false || data === null) {
+		return <NoHistoryWeatherPresent />;
+	}
+
 	return (
 		<div className="flex flex-wrap items-stretch justify-center gap-8 p-8">
 			{results.map((weather) => (
