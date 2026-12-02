@@ -4,7 +4,7 @@ import { getHistoryWeatherDataApi } from "../../util/ApiUtil";
 import LoadingIndicator from "../LoadingIndicator/LoadingIndicator";
 import DisplayWeatherData from "../CurrentWeatherData/DisplayWeatherData";
 import NoHistoryWeatherPresent from "./NoHistoryWeatherPresent";
-import TokenExpirationPage from "./TokenExpirationPage";
+import TokenExpirationPage from "../TokenExpirationPage/TokenExpirationPage";
 
 const HistoryWeatherData = ({ currentUser }) => {
 	const [results, setResults] = useState([]);
@@ -40,6 +40,18 @@ const HistoryWeatherData = ({ currentUser }) => {
 		getMyResults();
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
+
+	if (tokenExpired) {
+		return <TokenExpirationPage />;
+	}
+
+	if (loading) {
+		return <LoadingIndicator />;
+	}
+
+	if (tokenExpired || data === false || data === null) {
+		return <NoHistoryWeatherPresent />;
+	}
 
 	if (loading) {
 		return <LoadingIndicator />;
