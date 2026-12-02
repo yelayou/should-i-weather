@@ -2,8 +2,10 @@
 import axios from "axios";
 import { API_BASE_URL } from "../common/constants";
 
-// Note the space after "Bearer" - the backend expects "Bearer <token>"
-export const frameToken = (token) => `Bearer ${token}`;
+// Note the space after "Bearer" - the backend expects "Bearer <token>".
+// Session tokens stored from the login response already include the prefix.
+export const frameToken = (token) =>
+	token?.startsWith("Bearer ") ? token : `Bearer ${token}`;
 
 const frameResponse = (
 	reqStatus = 0,
@@ -143,4 +145,23 @@ export const getWeatherDataApi = async (token, location, save) => {
 	const apiResponse = await axios.get(url, headers);
 
 	return apiResponse;
+};
+
+export const getHistoryWeatherDataApi = async (token) => {
+	let response;
+
+	const url = `${API_BASE_URL}/weathers`;
+	const headers = { headers: { Authorization: frameToken(token) } };
+
+	try {
+		const apiResponse = await axios.get(url, headers);
+		if (apiResponse.status === 200) {
+			response = apiResponse.data;
+		}
+	} catch (err) {
+		console.log(err);
+		response = err;
+	}
+
+	return response;
 };
