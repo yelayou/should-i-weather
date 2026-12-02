@@ -140,7 +140,8 @@ export const getWeatherDataapi = async (token, location, save) => {
 };
 
 export const getWeatherDataApi = async (token, location, save) => {
-	const url = `${API_BASE_URL}/weather?location=${encodeURIComponent(location)}&save=${save}`;
+	// backend route: GET /weathers/{city}/{save}
+	const url = `${API_BASE_URL}/weathers/${encodeURIComponent(location)}/${save}`;
 	const headers = { headers: { Authorization: frameToken(token) } };
 	const apiResponse = await axios.get(url, headers);
 
