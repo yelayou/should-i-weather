@@ -20,6 +20,7 @@ import {
   PASSWORD_MIN_LENGTH,
   PASSWORD_MAX_LENGTH,
 } from "../common/constants";
+import { signUpApi } from "../util/ApiUtil";
 
 const LABEL_CLASSES = "block text-purple-700 text-md mb-2 text-left";
 const INPUT_CLASSES =
@@ -58,9 +59,26 @@ const SignupSchema = Yup.object().shape({
 const Signup = () => {
   const [open, setOpen] = useState(false);
 
-  const onFormSubmit = async (values) => {
-    console.log(values);
-    toast(`Congratulations on successfully signing up!!`);
+  const onFormSubmit = async (values, actions) => {
+    // call the signUpApi and pass the field values
+    const apiResponse = await signUpApi(
+      values.firstName,
+      values.lastName,
+      values.username,
+      values.phone,
+      values.email,
+      values.password
+    );
+
+    if (apiResponse.status === 1) {
+      toast(
+        `Congratulations on successfully signing up!! Verification email has been sent to ${values.email}`
+      );
+      actions.resetForm();
+    } else {
+      toast(apiResponse.payLoad);
+      actions.resetForm();
+    }
   };
 
   // handle toggle for Eye icon (password)
