@@ -117,7 +117,7 @@ const WeatherData = ({ currentUser }) => {
   return (
     <div className="w-full min-h-screen bg-no-repeat bg-cover bg-center flex flex-col items-center justify-center px-4 lg:px-0">
       {errorMsg && (
-        <div className="w-full max-w-[90vw] lg:max-w-[450px] bg-purple-800 text-white absolute top-2 lg:top-30 p-3 capitalize rounded-md">
+        <div className="w-full max-w-[90vw] lg:max-w-[450px] bg-purple-800 text-white absolute z-50 top-2 lg:top-30 p-3 capitalize rounded-md shadow-lg">
           {errorMsg}
         </div>
       )}
