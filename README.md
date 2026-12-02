@@ -14,7 +14,11 @@ The backend is a Spring Boot REST API backed by PostgreSQL. The frontend is a Re
 | Backend: favourite cities (add, list, remove, max limit) | ✅ Done |
 | Frontend: project setup, constants, user session context | ✅ Done |
 | Frontend: Login, Sign up, Verify email, Reset password pages | ✅ Done |
-| Frontend: weather and favourite cities pages | 🚧 In progress |
+| Frontend: protected routes, header navigation, loading indicator, session-expired page | ✅ Done |
+| Frontend: welcome page carousel | ✅ Done |
+| Frontend: live weather search with error messages | ✅ Done |
+| Frontend: weather history page | ✅ Done |
+| Frontend: favourite cities (star on the weather card, favourites page, delete) | ✅ Done |
 
 ## Repository structure
 
@@ -42,7 +46,8 @@ The backend is a Spring Boot REST API backed by PostgreSQL. The frontend is a Re
 - React 19 and Vite
 - React Router and Axios
 - Formik and Yup for forms
-- Tailwind CSS and react-hot-toast
+- react-cookie for storing the login session
+- Tailwind CSS 4, react-icons and react-hot-toast
 
 ## Database design
 
@@ -158,7 +163,21 @@ npm run dev
 
 The frontend calls the API at `http://localhost:8080`, which is set in `src/common/constants.jsx`.
 
-The current pages are `/login`, `/signup`, `/verify-email`, `/resetEmailLink` and `/reset`.
+Open `http://localhost:5173`. Logged-out users can only reach the account pages; any other address redirects to `/login`.
+
+| Page | Path | Login needed |
+|------|------|--------------|
+| Log in | `/login` | No |
+| Sign up | `/signup` | No |
+| Verify email (link from the signup email) | `/verify/:verificationCode` | No |
+| Forgot password | `/resetEmailLink` | No |
+| Reset password (link from the reset email) | `/reset/:verificationToken` | No |
+| Welcome page carousel | `/` | Yes |
+| Live weather: search a city, add it to favourites with the star | `/currentWeatherData` | Yes |
+| Weather history: the user's 10 most recent searches | `/historyWeatherData` | Yes |
+| Favourite cities: list and delete favourites | `/favouriteCities` | Yes |
+
+The login session (username and token) is kept in a cookie that expires after 15 minutes. Weather history and favourites are stored in the database, so they are kept across logins and devices. If the token expires, the weather, history and favourites pages show a "session expired" message; refresh the page to go back to the login page.
 
 ## Contributing
 
