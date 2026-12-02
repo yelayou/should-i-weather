@@ -49,15 +49,7 @@ const HistoryWeatherData = ({ currentUser }) => {
 		return <LoadingIndicator />;
 	}
 
-	if (tokenExpired || data === false || data === null) {
-		return <NoHistoryWeatherPresent />;
-	}
-
-	if (loading) {
-		return <LoadingIndicator />;
-	}
-
-	if (tokenExpired || data === false || data === null) {
+	if (data === false || data === null) {
 		return <NoHistoryWeatherPresent />;
 	}
 
