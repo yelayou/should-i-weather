@@ -41,6 +41,10 @@ const HistoryWeatherData = ({ currentUser }) => {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
+	if (tokenExpired) {
+		return <TokenExpirationPage />;
+	}
+
 	if (loading) {
 		return <LoadingIndicator />;
 	}
