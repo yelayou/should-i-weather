@@ -1,16 +1,55 @@
-# React + Vite
+# WeatherApp Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The React client for the WeatherApp capstone project. It lets users sign up, log in, search the current weather for a city, view their weather history and manage favourite cities.
 
-Currently, two official plugins are available:
+For the project overview, backend setup, API endpoints and the full list of pages, see the **[main README](../../README.md)**.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run it
 
-## React Compiler
+The backend must be running on `http://localhost:8080` (see the main README).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev
+```
 
-## Expanding the ESLint configuration
+Then open `http://localhost:5173`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+After adding, renaming or deleting files, restart the dev server (`Ctrl + C`, then `npm run dev`).
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server with hot reload |
+| `npm run build` | Build for production into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | Run ESLint |
+
+## Folder structure
+
+```text
+src/
+├── App/          # App.jsx: routes for logged-out and logged-in users
+├── Context/      # Login session stored in a cookie (setSession, getSession, logout)
+├── common/       # constants.jsx: API base URL and form field limits
+├── util/         # ApiUtil.jsx: all calls to the backend
+├── user/         # Login, SignUp, VerifyEmail, ResetEmailLink, ResetPassword
+├── components/
+│   ├── Header/               # Navigation bar and page layout
+│   ├── WelcomePage/          # Welcome carousel
+│   ├── CurrentWeatherData/   # Weather search and the weather card (with favourite star)
+│   ├── HistoryWeatherData/   # The user's saved weather history
+│   ├── FavouriteCities/      # Favourites page and favourite city cards
+│   ├── LoadingIndicator/     # Spinner shown while data loads
+│   └── TokenExpirationPage/  # Shown when the login token has expired
+└── images/       # Background and logo images
+```
+
+## Conventions
+
+- Components that contain JSX must use the `.jsx` extension. Vite won't compile JSX in `.js` files.
+- Use `className` and `htmlFor` in JSX, not `class` and `for`.
+- Give every `<button>` a `type`: `submit` inside forms, `button` everywhere else.
+- Style with Tailwind CSS classes. Shared styles and custom animations go in `src/index.css`.
+- Add new backend calls to `src/util/ApiUtil.jsx`, and pass the token through `frameToken`.
