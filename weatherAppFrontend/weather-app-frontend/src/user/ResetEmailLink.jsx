@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 
 import { EMAIL_MAX_LENGTH } from "../common/constants";
+import { resetEmailLinkApi } from "../util/ApiUtil";
 
 // yup validations for all fields in the resetEmail page
 const ResetEmailSchema = Yup.object().shape({
@@ -16,9 +17,16 @@ const ResetEmailSchema = Yup.object().shape({
 });
 
 const ResetEmailLink = () => {
-  const onFormSubmit = async (values) => {
-    console.log(values);
-    toast("Email Id is displayed on console.log");
+  const onFormSubmit = async (values, actions) => {
+    // call the resetEmailLinkApi and pass the email value
+    const apiResponse = await resetEmailLinkApi(values.email);
+
+    if (apiResponse.status === 1) {
+      toast("You will receive a password reset email, if user with that email exists");
+      actions.resetForm();
+    } else {
+      toast(apiResponse.payLoad);
+    }
   };
 
   return (
