@@ -1,8 +1,54 @@
 import {BsEye, BsWater, BsThermometer, BsWind} from "react-icons/bs";
 import {WiBarometer, WiDegrees, WiSunrise, WiSunset, WiWindDeg, WiCelsius} from "react-icons/wi";
 import {TbWorldLatitude, TbWorldLongitude} from "react-icons/tb";
+import {AiFillStar} from "react-icons/ai";
+import {useEffect, useState} from "react";
+import toast from "react-hot-toast";
+import {createFavouriteCityApi, getFavouriteCitiesApi} from "../../util/ApiUtil";
 
-const DisplayWeatherData = ({ apiResponse }) => {
+// currentUser is optional: when it's passed (Live Weather Data page) the card shows a
+// favourite star; when it isn't (History page) the star is hidden.
+const DisplayWeatherData = ({ apiResponse, currentUser }) => {
+    // favouriteCities: the user's favourite cities, used to colour the star
+    const [favouriteCities, setFavouriteCities] = useState([]);
+    const [saving, setSaving] = useState(false);
+
+    // fetch the user's favourite cities when the card mounts
+    useEffect(() => {
+        if (!currentUser) return;
+        getFavouriteCitiesApi(currentUser.token).then((res) => {
+            if (res.status === 1) {
+                setFavouriteCities(res.payLoad.favouriteCities ?? []);
+            }
+        });
+    }, [currentUser]);
+
+    // is the city on this card already a favourite?
+    const isFavourite = favouriteCities.some(
+        (favourite) => favourite.city.cityId === apiResponse.city.cityId
+    );
+
+    // add the city on this card to the user's favourites
+    const addFavourite = async () => {
+        if (isFavourite) {
+            toast("This city is already in your favourites");
+            return;
+        }
+        setSaving(true);
+        const res = await createFavouriteCityApi(currentUser.token, apiResponse.city.cityId);
+        if (res.status === 1) {
+            toast("The city has been added to your favourites. You can now view it on your Favourite Cities page!");
+            // reload so the star turns yellow
+            const updated = await getFavouriteCitiesApi(currentUser.token);
+            if (updated.status === 1) {
+                setFavouriteCities(updated.payLoad.favouriteCities ?? []);
+            }
+        } else {
+            toast(res.payLoad);
+        }
+        setSaving(false);
+    };
+
     //getting the icon from the weather response
     let iconCode = apiResponse.icon;
 
@@ -24,6 +70,17 @@ const DisplayWeatherData = ({ apiResponse }) => {
                     {/* date */}
                     <div>Last Updated: {apiResponse.updatedOn}</div>
                 </div>
+                {/* favourite star: yellow when the city is already a favourite */}
+                {currentUser && (
+                    <button
+                        onClick={addFavourite}
+                        disabled={saving}
+                        title={isFavourite ? "Already in your favourites" : "Add to favourites"}
+                        className={`ml-auto text-4xl transition ${isFavourite ? "text-yellow-400" : "text-white hover:text-yellow-200"}`}
+                    >
+                        <AiFillStar />
+                    </button>
+                )}
             </div>
             {/* card body */}
             <div className="my-20">

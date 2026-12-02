@@ -166,3 +166,50 @@ export const getHistoryWeatherDataApi = async (token) => {
 
 	return response;
 };
+
+// Favourite cities
+// Each function returns { status, payLoad, tokenExpired }:
+// status 1 = success (payLoad holds the data), status 0 = error (payLoad holds the message)
+const frameFavouriteError = (err, defaultMessage) => {
+	console.log(err);
+	return {
+		...frameResponse(0, err.response?.data?.message || defaultMessage),
+		tokenExpired: err.response?.status === 401,
+	};
+};
+
+// GET /favourite/cities -> { favouriteCities: [...], maxFavouriteCities }
+export const getFavouriteCitiesApi = async (token) => {
+	try {
+		const url = `${API_BASE_URL}/favourite/cities`;
+		const headers = { headers: { Authorization: frameToken(token) } };
+		const apiResponse = await axios.get(url, headers);
+		return frameResponse(1, apiResponse.data);
+	} catch (err) {
+		return frameFavouriteError(err, "Unable to load favourite cities");
+	}
+};
+
+// DELETE /favourite/{favouriteCityId}
+export const deleteFavouriteCityApi = async (token, favouriteCityId) => {
+	try {
+		const url = `${API_BASE_URL}/favourite/${favouriteCityId}`;
+		const headers = { headers: { Authorization: frameToken(token) } };
+		const apiResponse = await axios.delete(url, headers);
+		return frameResponse(1, apiResponse.data);
+	} catch (err) {
+		return frameFavouriteError(err, "Unable to delete favourite city");
+	}
+};
+
+// POST /favourite/city/{cityId}
+export const createFavouriteCityApi = async (token, cityId) => {
+	try {
+		const url = `${API_BASE_URL}/favourite/city/${cityId}`;
+		const headers = { headers: { Authorization: frameToken(token) } };
+		const apiResponse = await axios.post(url, null, headers);
+		return frameResponse(1, apiResponse.data);
+	} catch (err) {
+		return frameFavouriteError(err, "Unable to add favourite city");
+	}
+};
