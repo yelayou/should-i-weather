@@ -90,6 +90,29 @@ export const resetEmailLinkApi = async (emailId) => {
 	return response;
 };
 
+export const resetPasswordApi = async (token, password) => {
+  let response = frameResponse();
+
+  try {
+    const url = `${API_BASE_URL}/user/reset`;
+    const headers = { Authorization: frameToken(token) };
+    const apiResponse = await axios.post(url, null, {
+      headers,
+      params: { password },
+    });
+    if (apiResponse.status === 200) {
+      response = frameResponse(1);
+    }
+  } catch (err) {
+    if (err.response) {
+      response = frameResponse(0, err.response.data.message);
+    } else {
+      console.log(err);
+    }
+  }
+
+  return response;
+};
 export const loginApi = async (username, password) => {
 	let response = frameResponse();
 	try {
