@@ -11,6 +11,7 @@ const Header = (props) => {
   };
 
     return (
+        <>
         <header className="sticky top-0 z-50">
             <nav className="flex items-center justify-between flex-wrap bg-white/30 p-6 border-b border-indigo-700 shadow-lg">
                 <div className="block lg:hidden">
@@ -73,8 +74,9 @@ const Header = (props) => {
                     </div>
                 </div>
             </nav>
-            <main className="w-screen relative">{props.children}</main>
         </header>
+        <main className="relative w-full flex-1 flex flex-col">{props.children}</main>
+        </>
     );
 };
 

@@ -106,7 +106,7 @@ const WeatherData = ({ currentUser }) => {
   // if data is not loaded yet, show the loading icon
   if (!data) {
     return (
-      <div className="w-full h-screen bg-no-repeat bg-cover bg-center flex flex-col justify-center items-center">
+      <div className="w-full flex-1 flex flex-col justify-center items-center">
         <div>
           <LoadingIndicator />
         </div>
@@ -115,7 +115,7 @@ const WeatherData = ({ currentUser }) => {
   }
 
   return (
-    <div className="w-full min-h-screen bg-no-repeat bg-cover bg-center flex flex-col items-center justify-center px-4 lg:px-0">
+    <div className="w-full flex-1 flex flex-col items-center justify-center px-4 py-6 lg:px-0">
       {errorMsg && (
         <div className="w-full max-w-[90vw] lg:max-w-[450px] bg-purple-800 text-white absolute z-50 top-2 lg:top-30 p-3 capitalize rounded-md shadow-lg">
           {errorMsg}
@@ -126,7 +126,7 @@ const WeatherData = ({ currentUser }) => {
         onSubmit={handleSubmit}
         className={`${
           animate ? "animate-shake" : "animate-none"
-        } h-16 bg-black/30 w-full max-w-[700px] rounded-full backdrop-blur-[32px] mb-10`}
+        } h-16 bg-black/30 w-full max-w-[700px] rounded-full backdrop-blur-[32px] mb-6`}
       >
         <div className="h-full relative flex items-center justify-between p-2">
           <input
@@ -145,7 +145,7 @@ const WeatherData = ({ currentUser }) => {
         </div>
       </form>
       {/* card */}
-      <div className="w-full max-w-[700px] bg-black/20 min-h-[584px] text-purple-900 backdrop-blur-[80px] rounded-[32px] py-12 px-3">
+      <div className="w-full max-w-[700px] bg-black/20 min-h-[400px] text-purple-900 backdrop-blur-[80px] rounded-[32px] py-8 px-3">
         {loading ? (
           <div className="w-full h-full flex justify-center items-center">
             <LoadingIndicator />
