@@ -8,6 +8,7 @@ import {
   PASSWORD_MIN_LENGTH,
   PASSWORD_MAX_LENGTH,
 } from "../common/constants";
+import { resetPasswordApi } from "../util/ApiUtil";
 
 const LABEL_CLASSES = "block text-purple-700 text-md mb-2 text-left";
 const INPUT_CLASSES =
@@ -16,13 +17,21 @@ const INPUT_CLASSES =
 const ResetPassword = () => {
   const [open, setOpen] = useState(false);
   const { verificationToken } = useParams();
-  // eslint-disable-next-line no-unused-vars -- used by the next exercise (API wiring)
   const navigate = useNavigate();
 
-  const onFormSubmit = (values) => {
-    toast("Token and password is displayed in console.log")
-    console.log(verificationToken);
-    console.log(values.password);
+  const onFormSubmit = async (values, actions) => {
+    const apiResponse = await resetPasswordApi(
+      verificationToken,
+      values.password
+    );
+
+    if (apiResponse.status === 1) {
+      navigate("/login");
+      toast("Congratulations! Your password has been reset successfully");
+    } else {
+      actions.resetForm();
+      toast(apiResponse.payLoad);
+    }
   };
 
   // handle toggle for Eye icon (password)
