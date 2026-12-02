@@ -21,3 +21,14 @@ code {
     @apply w-20 h-10 p-1 bg-gray-700 rounded;
   }
 }
+
+/* Shake animation for the weather search bar (used as animate-shake) */
+@theme {
+  --animate-shake: shake 0.5s ease-in-out;
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+  }
+}
