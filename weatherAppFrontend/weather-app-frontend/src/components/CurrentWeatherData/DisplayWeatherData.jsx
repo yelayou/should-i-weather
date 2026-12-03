@@ -2,10 +2,12 @@ import {BsEye, BsWater, BsThermometer, BsWind} from "react-icons/bs";
 import {WiBarometer, WiDegrees, WiSunrise, WiSunset, WiWindDeg, WiCelsius} from "react-icons/wi";
 import {TbWorldLatitude, TbWorldLongitude} from "react-icons/tb";
 import {AiFillStar} from "react-icons/ai";
+import {HiSparkles} from "react-icons/hi2";
 import {useEffect, useState} from "react";
 import toast from "react-hot-toast";
 import {createFavouriteCityApi, getFavouriteCitiesApi} from "../../util/ApiUtil";
 import Overlay from "../Overlay/Overlay";
+import ShouldI from "../ShouldI/ShouldI";
 
 // currentUser is optional: when it's passed (Live Weather Data page) the card shows a
 // favourite star; when it isn't (History page) the star is hidden.
@@ -284,10 +286,11 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
                 </button>
                 <button
                     type="button"
-                    onClick={() => setOverlay("activities")}
-                    className="px-4 py-2 text-white bg-purple-700 rounded-md hover:bg-purple-600"
+                    onClick={() => setOverlay("shouldI")}
+                    className="flex items-center justify-center gap-2 px-4 py-2 text-white bg-purple-700 rounded-md hover:bg-purple-600"
                 >
-                    Suggest Activities
+                    <HiSparkles className="text-lg" />
+                    Should I…?
                 </button>
             </div>
             {overlay === "summary" && (
@@ -301,15 +304,12 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
                     </p>
                 </Overlay>
             )}
-            {overlay === "activities" && (
+            {overlay === "shouldI" && (
                 <Overlay
-                    title={`Weather-Aware Activities in ${apiResponse.city.name}`}
+                    title={`Should I…? in ${apiResponse.city.name}`}
                     onClose={() => setOverlay(null)}
                 >
-                    <p>
-                        AI-suggested activities suited to today's weather in{" "}
-                        {apiResponse.city.name} will appear here.
-                    </p>
+                    <ShouldI city={apiResponse.city} />
                 </Overlay>
             )}
         </div>

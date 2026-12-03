@@ -4,6 +4,8 @@ import {
 	API_BASE_URL,
 	OPENAI_BASE_URL,
 	OPENAI_MODEL,
+	OPEN_METEO_FORECAST_URL,
+	OPEN_METEO_AIR_QUALITY_URL,
 } from "../common/constants";
 
 // Note the space after "Bearer" - the backend expects "Bearer <token>".
@@ -219,7 +221,9 @@ export const createFavouriteCityApi = async (token, cityId) => {
 // which adds the API key. No Authorization header is sent from the browser.
 // Returns { status, payLoad }: status 1 = payLoad is the reply text,
 // status 0 = payLoad is an error message.
-export const askOpenAiApi = async (prompt, systemPrompt = "") => {
+// options.temperature: lower = more consistent answers (e.g. 0.2)
+// options.json: true forces the model to reply with a valid JSON object
+export const askOpenAiApi = async (prompt, systemPrompt = "", options = {}) => {
 	try {
 		const messages = [];
 		if (systemPrompt) {
@@ -228,10 +232,14 @@ export const askOpenAiApi = async (prompt, systemPrompt = "") => {
 		messages.push({ role: "user", content: prompt });
 
 		const url = `${OPENAI_BASE_URL}/chat/completions`;
-		const apiResponse = await axios.post(url, {
-			model: OPENAI_MODEL,
-			messages,
-		});
+		const body = { model: OPENAI_MODEL, messages };
+		if (options.temperature !== undefined) {
+			body.temperature = options.temperature;
+		}
+		if (options.json) {
+			body.response_format = { type: "json_object" };
+		}
+		const apiResponse = await axios.post(url, body);
 		return frameResponse(1, apiResponse.data.choices[0].message.content);
 	} catch (err) {
 		console.log(err);
@@ -239,5 +247,40 @@ export const askOpenAiApi = async (prompt, systemPrompt = "") => {
 			0,
 			err.response?.data?.error?.message || "Unable to reach the AI service",
 		);
+	}
+};
+
+// Forecast (Open-Meteo: free, no API key)
+// Our backend only stores current weather, so "Should I...?" gets its hourly and
+// daily forecast straight from Open-Meteo using the city's coordinates.
+// Times come back in the city's local time zone (timezone=auto).
+// Returns { status, payLoad }: status 1 = payLoad is { forecast, airQuality },
+// status 0 = payLoad is an error message. airQuality is null if that call fails.
+export const getForecastApi = async (latitude, longitude) => {
+	try {
+		const forecastRequest = axios.get(OPEN_METEO_FORECAST_URL, {
+			params: {
+				latitude,
+				longitude,
+				timezone: "auto",
+				forecast_days: 7,
+				current: "temperature_2m",
+				hourly:
+					"temperature_2m,apparent_temperature,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,uv_index,weather_code",
+				daily:
+					"weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_gusts_10m_max,uv_index_max,sunrise,sunset",
+			},
+		});
+		const airQualityRequest = axios
+			.get(OPEN_METEO_AIR_QUALITY_URL, {
+				params: { latitude, longitude, timezone: "auto", forecast_days: 3, hourly: "us_aqi" },
+			})
+			.catch(() => null);
+
+		const [forecast, airQuality] = await Promise.all([forecastRequest, airQualityRequest]);
+		return frameResponse(1, { forecast: forecast.data, airQuality: airQuality?.data ?? null });
+	} catch (err) {
+		console.log(err);
+		return frameResponse(0, "Unable to load the forecast");
 	}
 };
