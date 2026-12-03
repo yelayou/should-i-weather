@@ -39,14 +39,38 @@ ${JSON.stringify({
 
 Write the summary.`;
 
+// Cache summaries by weather record so closing and reopening the overlay
+// doesn't call OpenAI again. The map lives at module level, so it survives
+// the component unmounting; it clears on page refresh.
+// Values are promises (not results) so a reopen while a call is still in
+// flight just awaits the same request instead of firing a second one.
+const summaryCache = new Map();
+
+// updatedOn + city go in the key: if the same record is re-fetched with new
+// data the key changes (no stale summary), and an unsaved live lookup
+// (weatherId = null) can't collide with a record from another city.
+const cacheKey = (weather, city) =>
+	`${weather.weatherId ?? "unsaved"}:${city}:${weather.updatedOn}`;
+
 // Generates a short summary of the given weather record.
 // weather: the apiResponse object displayed on the card
 // Returns { status, payLoad }: status 1 = payLoad is the summary text,
 // status 0 = payLoad is an error message.
 export const getWeatherSummary = async ({ weather, city }) => {
-	const userMessage = buildSummaryUserMessage({ weather, city });
-	// a bit more warmth than "Should I...?" since this is prose, not a verdict
-	return askOpenAiApi(userMessage, WEATHER_SUMMARY_SYSTEM_PROMPT, {
-		temperature: 0.4,
-	});
+	const key = cacheKey(weather, city);
+
+	if (!summaryCache.has(key)) {
+		const userMessage = buildSummaryUserMessage({ weather, city });
+		// a bit more warmth than "Should I...?" since this is prose, not a verdict
+		const request = askOpenAiApi(userMessage, WEATHER_SUMMARY_SYSTEM_PROMPT, {
+			temperature: 0.4,
+		}).then((res) => {
+			// don't cache failures - a transient error should be retryable
+			if (res.status !== 1) summaryCache.delete(key);
+			return res;
+		});
+		summaryCache.set(key, request);
+	}
+
+	return summaryCache.get(key);
 };
