@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import {createFavouriteCityApi, getFavouriteCitiesApi} from "../../util/ApiUtil";
 import Overlay from "../Overlay/Overlay";
 import ShouldI from "../ShouldI/ShouldI";
+import WeatherSummary from "../WeatherSummary/WeatherSummary";
 
 // currentUser is optional: when it's passed (Live Weather Data page) the card shows a
 // favourite star; when it isn't (History page) the star is hidden.
@@ -280,9 +281,10 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
                 <button
                     type="button"
                     onClick={() => setOverlay("summary")}
-                    className="px-4 py-2 text-white bg-purple-700 rounded-md hover:bg-purple-600"
+                    className="flex items-center justify-center gap-2 px-4 py-2 text-white bg-purple-700 rounded-md hover:bg-purple-600"
                 >
-                    AI Weather Summary
+                    <HiSparkles className="text-lg" />
+                    Weather Summary
                 </button>
                 <button
                     type="button"
@@ -298,10 +300,7 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
                     title={`AI Weather Summary for ${apiResponse.city.name}`}
                     onClose={() => setOverlay(null)}
                 >
-                    <p>
-                        An AI-generated summary of the current conditions in{" "}
-                        {apiResponse.city.name} will appear here.
-                    </p>
+                    <WeatherSummary city={apiResponse.city} weather={apiResponse} />
                 </Overlay>
             )}
             {overlay === "shouldI" && (
