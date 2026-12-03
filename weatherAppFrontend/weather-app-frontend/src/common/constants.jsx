@@ -13,3 +13,8 @@ export const EMAIL_MAX_LENGTH = 40;
 
 export const PASSWORD_MIN_LENGTH = 6;
 export const PASSWORD_MAX_LENGTH = 20;
+
+// OpenAI calls go through the Vite dev server proxy (see vite.config.js),
+// which adds the API key from .env.local
+export const OPENAI_BASE_URL = "/openai/v1";
+export const OPENAI_MODEL = "gpt-5.4-mini";
