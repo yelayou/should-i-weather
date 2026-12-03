@@ -5,6 +5,7 @@ import {AiFillStar} from "react-icons/ai";
 import {useEffect, useState} from "react";
 import toast from "react-hot-toast";
 import {createFavouriteCityApi, getFavouriteCitiesApi} from "../../util/ApiUtil";
+import Overlay from "../Overlay/Overlay";
 
 // currentUser is optional: when it's passed (Live Weather Data page) the card shows a
 // favourite star; when it isn't (History page) the star is hidden.
@@ -12,6 +13,8 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
     // favouriteCities: the user's favourite cities, used to colour the star
     const [favouriteCities, setFavouriteCities] = useState([]);
     const [saving, setSaving] = useState(false);
+    // overlay: which AI feature layover is open (null = closed)
+    const [overlay, setOverlay] = useState(null);
 
     // fetch the user's favourite cities when the card mounts
     useEffect(() => {
@@ -270,6 +273,45 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
                     </div>
                 </div>
             </div>
+            {/* AI feature buttons */}
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+                <button
+                    type="button"
+                    onClick={() => setOverlay("summary")}
+                    className="px-4 py-2 text-white bg-purple-700 rounded-md hover:bg-purple-600"
+                >
+                    AI Weather Summary
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setOverlay("activities")}
+                    className="px-4 py-2 text-white bg-purple-700 rounded-md hover:bg-purple-600"
+                >
+                    Suggest Activities
+                </button>
+            </div>
+            {overlay === "summary" && (
+                <Overlay
+                    title={`AI Weather Summary for ${apiResponse.city.name}`}
+                    onClose={() => setOverlay(null)}
+                >
+                    <p>
+                        An AI-generated summary of the current conditions in{" "}
+                        {apiResponse.city.name} will appear here.
+                    </p>
+                </Overlay>
+            )}
+            {overlay === "activities" && (
+                <Overlay
+                    title={`Weather-Aware Activities in ${apiResponse.city.name}`}
+                    onClose={() => setOverlay(null)}
+                >
+                    <p>
+                        AI-suggested activities suited to today's weather in{" "}
+                        {apiResponse.city.name} will appear here.
+                    </p>
+                </Overlay>
+            )}
         </div>
     );
 }
