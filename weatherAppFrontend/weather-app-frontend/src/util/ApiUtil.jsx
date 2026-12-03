@@ -135,10 +135,6 @@ export const loginApi = async (username, password) => {
 	return response;
 };
 
-export const getWeatherDataapi = async (token, location, save) => {
-	return getWeatherDataApi(token, location, save);
-};
-
 export const getWeatherDataApi = async (token, location, save) => {
 	// backend route: GET /weathers/{city}/{save}
 	const url = `${API_BASE_URL}/weathers/${encodeURIComponent(location)}/${save}`;
