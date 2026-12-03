@@ -220,7 +220,7 @@ export const createFavouriteCityApi = async (token, cityId) => {
 // POST /openai/v1/chat/completions -> forwarded by the Vite dev server proxy,
 // which adds the API key. No Authorization header is sent from the browser.
 // Returns { status, payLoad }: status 1 = payLoad is the reply text,
-// status 0 = payLoad is an error message.
+// status 0 = payLoad is a safe error message and code identifies the failure.
 // options.temperature: lower = more consistent answers (e.g. 0.2)
 // options.json: true forces the model to reply with a valid JSON object
 export const askOpenAiApi = async (prompt, systemPrompt = "", options = {}) => {
@@ -240,13 +240,34 @@ export const askOpenAiApi = async (prompt, systemPrompt = "", options = {}) => {
 			body.response_format = { type: "json_object" };
 		}
 		const apiResponse = await axios.post(url, body);
-		return frameResponse(1, apiResponse.data.choices[0].message.content);
+		const content = apiResponse.data?.choices?.[0]?.message?.content;
+		// A successful HTTP response may still contain no usable reply.
+		if (typeof content !== "string" || !content.trim()) {
+			return { ...frameResponse(0, "The AI service returned an empty response. Please retry."), code: "EMPTY_RESPONSE" };
+		}
+		return frameResponse(1, content);
 	} catch (err) {
-		console.log(err);
-		return frameResponse(
-			0,
-			err.response?.data?.error?.message || "Unable to reach the AI service",
-		);
+		// Map failures to safe messages without logging or exposing raw server errors.
+		let code = "API_ERROR";
+		let message = "Unable to reach the AI service. Please retry.";
+		// The Vite proxy rejects missing or blank server-side configuration.
+		if (err?.response?.status === 503 && err.response?.data?.code === "CONFIGURATION_ERROR") {
+			code = "CONFIGURATION_ERROR";
+			message = "The AI service is not configured. Update local configuration and restart Vite, then retry.";
+		} else if (err?.response?.status === 401 || err?.response?.status === 403) {
+			code = "AUTH";
+			message = "Check the AI service configuration and permissions, then retry.";
+		} else if (err?.response?.status === 429) {
+			code = "RATE_LIMIT";
+			message = "The AI service is busy. Please wait and retry.";
+		} else if (err?.code === "ERR_CANCELED" || err?.name === "AbortError") {
+			code = "ABORTED";
+			message = "The AI request was cancelled.";
+		} else if (!err?.response && (err?.request || err?.code === "ERR_NETWORK")) {
+			code = "NETWORK";
+			message = "Check your connection or proxy and retry.";
+		}
+		return { ...frameResponse(0, message), code };
 	}
 };
 

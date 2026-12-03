@@ -5,6 +5,7 @@ import LoadingIndicator from "../LoadingIndicator/LoadingIndicator";
 import DisplayWeatherData from "../CurrentWeatherData/DisplayWeatherData";
 import NoHistoryWeatherPresent from "./NoHistoryWeatherPresent";
 import TokenExpirationPage from "../TokenExpirationPage/TokenExpirationPage";
+import HistoryComparison from "./HistoryComparison";
 
 const HistoryWeatherData = ({ currentUser }) => {
 	const [results, setResults] = useState([]);
@@ -54,15 +55,18 @@ const HistoryWeatherData = ({ currentUser }) => {
 	}
 
 	return (
-		<div className="flex flex-wrap items-stretch justify-center gap-8 p-8">
-			{results.map((weather) => (
-				<div
-					key={weather.weatherId}
-					className="p-6 bg-white/60 rounded-3xl shadow-xl"
-				>
-					<DisplayWeatherData apiResponse={weather} />
-				</div>
-			))}
+		<div>
+			<HistoryComparison snapshots={results} />
+			<div className="flex flex-wrap items-stretch justify-center gap-8 p-8">
+				{results.map((weather) => (
+					<div
+						key={weather.weatherId}
+						className="p-6 bg-white/60 rounded-3xl shadow-xl"
+					>
+						<DisplayWeatherData apiResponse={weather} />
+					</div>
+				))}
+			</div>
 		</div>
 	);
 };
