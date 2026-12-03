@@ -1,6 +1,10 @@
 // here we import axios and call all the APIs used in the backend
 import axios from "axios";
-import { API_BASE_URL } from "../common/constants";
+import {
+	API_BASE_URL,
+	OPENAI_BASE_URL,
+	OPENAI_MODEL,
+} from "../common/constants";
 
 // Note the space after "Bearer" - the backend expects "Bearer <token>".
 // Session tokens stored from the login response already include the prefix.
@@ -207,5 +211,33 @@ export const createFavouriteCityApi = async (token, cityId) => {
 		return frameResponse(1, apiResponse.data);
 	} catch (err) {
 		return frameFavouriteError(err, "Unable to add favourite city");
+	}
+};
+
+// OpenAI
+// POST /openai/v1/chat/completions -> forwarded by the Vite dev server proxy,
+// which adds the API key. No Authorization header is sent from the browser.
+// Returns { status, payLoad }: status 1 = payLoad is the reply text,
+// status 0 = payLoad is an error message.
+export const askOpenAiApi = async (prompt, systemPrompt = "") => {
+	try {
+		const messages = [];
+		if (systemPrompt) {
+			messages.push({ role: "system", content: systemPrompt });
+		}
+		messages.push({ role: "user", content: prompt });
+
+		const url = `${OPENAI_BASE_URL}/chat/completions`;
+		const apiResponse = await axios.post(url, {
+			model: OPENAI_MODEL,
+			messages,
+		});
+		return frameResponse(1, apiResponse.data.choices[0].message.content);
+	} catch (err) {
+		console.log(err);
+		return frameResponse(
+			0,
+			err.response?.data?.error?.message || "Unable to reach the AI service",
+		);
 	}
 };
