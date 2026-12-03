@@ -18,3 +18,7 @@ export const PASSWORD_MAX_LENGTH = 20;
 // which adds the API key from .env.local
 export const OPENAI_BASE_URL = "/openai/v1";
 export const OPENAI_MODEL = "gpt-5.4-mini";
+
+// Free forecast APIs (no key) used by the "Should I...?" feature
+export const OPEN_METEO_FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
+export const OPEN_METEO_AIR_QUALITY_URL = "https://air-quality-api.open-meteo.com/v1/air-quality";
