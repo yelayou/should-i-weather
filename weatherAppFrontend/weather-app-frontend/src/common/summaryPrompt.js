@@ -46,6 +46,12 @@ Write the summary.`;
 // flight just awaits the same request instead of firing a second one.
 const summaryCache = new Map();
 
+// Rate limit: each weather record can be regenerated at most this many
+// times per session, on top of the first (free) generation. A retry that
+// fails doesn't burn an allowance - the count only moves on success.
+const MAX_REGENERATIONS = 3;
+const regenerationCounts = new Map();
+
 // updatedOn + city go in the key: if the same record is re-fetched with new
 // data the key changes (no stale summary), and an unsaved live lookup
 // (weatherId = null) can't collide with a record from another city.
@@ -54,10 +60,22 @@ const cacheKey = (weather, city) =>
 
 // Generates a short summary of the given weather record.
 // weather: the apiResponse object displayed on the card
+// force: true bypasses the cache and calls OpenAI again (the Regenerate
+// button), subject to MAX_REGENERATIONS per record.
 // Returns { status, payLoad }: status 1 = payLoad is the summary text,
 // status 0 = payLoad is an error message.
-export const getWeatherSummary = async ({ weather, city }) => {
+export const getWeatherSummary = async ({ weather, city, force = false }) => {
 	const key = cacheKey(weather, city);
+
+	if (force) {
+		if ((regenerationCounts.get(key) ?? 0) >= MAX_REGENERATIONS) {
+			return {
+				status: 0,
+				payLoad: "Regeneration limit reached for this summary.",
+			};
+		}
+		summaryCache.delete(key);
+	}
 
 	if (!summaryCache.has(key)) {
 		const userMessage = buildSummaryUserMessage({ weather, city });
@@ -65,8 +83,12 @@ export const getWeatherSummary = async ({ weather, city }) => {
 		const request = askOpenAiApi(userMessage, WEATHER_SUMMARY_SYSTEM_PROMPT, {
 			temperature: 0.4,
 		}).then((res) => {
-			// don't cache failures - a transient error should be retryable
-			if (res.status !== 1) summaryCache.delete(key);
+			if (res.status !== 1) {
+				// don't cache failures - a transient error should be retryable
+				summaryCache.delete(key);
+			} else if (force) {
+				regenerationCounts.set(key, (regenerationCounts.get(key) ?? 0) + 1);
+			}
 			return res;
 		});
 		summaryCache.set(key, request);
