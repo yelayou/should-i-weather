@@ -22,3 +22,7 @@ export const OPENAI_MODEL = "gpt-5.4-mini";
 // Free forecast APIs (no key) used by the "Should I...?" feature
 export const OPEN_METEO_FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 export const OPEN_METEO_AIR_QUALITY_URL = "https://air-quality-api.open-meteo.com/v1/air-quality";
+
+// The backend sends dates as "yyyy-MM-dd HH:mm:ss" in this time zone, with no
+// offset in the text. Must match spring.jackson.time-zone in the backend's application.yml.
+export const SERVER_TIME_ZONE = "America/Toronto";

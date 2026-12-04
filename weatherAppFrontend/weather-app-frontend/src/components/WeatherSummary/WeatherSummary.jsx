@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-import { HiSparkles } from "react-icons/hi2";
-import { ImSpinner8 } from "react-icons/im";
-import { TbRefresh } from "react-icons/tb";
+import { TbAlertTriangle, TbLoader2, TbRefresh } from "react-icons/tb";
 import { getWeatherSummary } from "../../common/summaryPrompt";
 
 // seconds the Regenerate button stays disabled after a successful call
@@ -55,16 +53,27 @@ const WeatherSummary = ({ city, weather }) => {
 	};
 
 	return (
-		<div className="flex flex-col gap-4">
+		// announced by screen readers as the summary arrives or changes
+		<div aria-live="polite" className="flex flex-col gap-4">
 			{loading && (
-				<div className="flex items-center gap-2 text-sm text-gray-500">
-					<HiSparkles className="text-lg text-purple-700" />
+				<p className="flex items-center gap-2 text-sm text-muted">
+					<TbLoader2 aria-hidden="true" className="animate-spin text-lg text-grape" />
 					Summarizing the weather…
-					<ImSpinner8 className="animate-spin text-purple-700" />
-				</div>
+				</p>
 			)}
 
-			{summary && <p className="leading-relaxed text-gray-900">{summary}</p>}
+			{summary && (
+				<p className="rounded-2xl border border-lilac bg-mist p-5 leading-relaxed text-ink">
+					{summary}
+				</p>
+			)}
+
+			{error && (
+				<p className="flex items-center gap-2 break-words rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-800">
+					<TbAlertTriangle aria-hidden="true" className="shrink-0 text-lg" />
+					{error}
+				</p>
+			)}
 
 			{summary && (
 				<div className="flex justify-end">
@@ -72,15 +81,13 @@ const WeatherSummary = ({ city, weather }) => {
 						type="button"
 						onClick={regenerate}
 						disabled={loading || cooldown > 0}
-						className="flex items-center gap-1 rounded-md px-3 py-1 text-sm text-purple-700 hover:bg-purple-50 disabled:opacity-50"
+						className="btn-secondary px-4 py-2 text-sm"
 					>
-						<TbRefresh />
+						<TbRefresh aria-hidden="true" className={`text-lg ${loading ? "animate-spin" : ""}`} />
 						{cooldown > 0 ? `Regenerate (${cooldown}s)` : "Regenerate"}
 					</button>
 				</div>
 			)}
-
-			{error && <p className="text-sm text-red-600 break-words">{error}</p>}
 		</div>
 	);
 };

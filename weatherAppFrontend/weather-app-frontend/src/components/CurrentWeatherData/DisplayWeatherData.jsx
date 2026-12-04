@@ -1,12 +1,37 @@
-import {BsEye, BsWater, BsThermometer, BsWind} from "react-icons/bs";
-import {WiBarometer, WiDegrees, WiSunrise, WiSunset, WiWindDeg, WiCelsius} from "react-icons/wi";
-import {TbWorldLatitude, TbWorldLongitude} from "react-icons/tb";
-import {AiFillStar} from "react-icons/ai";
-import {HiSparkles} from "react-icons/hi2";
-import {useEffect, useState} from "react";
+import {
+    TbCompass,
+    TbDroplet,
+    TbEye,
+    TbFileText,
+    TbGauge,
+    TbMapPin,
+    TbSparkles,
+    TbStar,
+    TbStarFilled,
+    TbSunrise,
+    TbSunset,
+    TbTemperature,
+    TbWind,
+} from "react-icons/tb";
+import {
+    WiCloud,
+    WiCloudy,
+    WiDayCloudy,
+    WiDaySunny,
+    WiFog,
+    WiNa,
+    WiNightAltCloudy,
+    WiNightClear,
+    WiRain,
+    WiShowers,
+    WiSnow,
+    WiThunderstorm,
+} from "react-icons/wi";
+import {createElement, useEffect, useState} from "react";
 import toast from "react-hot-toast";
 import {createFavouriteCityApi, getFavouriteCitiesApi} from "../../util/ApiUtil";
 import Overlay from "../Overlay/Overlay";
+import {formatCityTime} from "../../util/timeUtil";
 import ShouldI from "../ShouldI/ShouldI";
 import WeatherSummary from "../WeatherSummary/WeatherSummary";
 
@@ -55,245 +80,98 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
         setSaving(false);
     };
 
-    //getting the icon from the weather response
-    let iconCode = apiResponse.icon;
+    // sunrise/sunset in the city's own local time (not the browser's)
+    const toTime = (value) => formatCityTime(value, apiResponse.city.timezone);
 
-//generating image url with the icone code
-    let iconUrl = "http://openweathermap.org/img/w/" + iconCode + ".png";
+    // label + value tiles under the temperature
+    const stats = [
+        { icon: TbTemperature, label: "Feels like", value: `${Math.round(apiResponse.feelsLike)}°C` },
+        { icon: TbDroplet, label: "Humidity", value: `${apiResponse.humidity}%` },
+        { icon: TbWind, label: "Wind", value: `${apiResponse.windSpeed} m/s` },
+        { icon: TbCompass, label: "Wind direction", value: `${apiResponse.windDirection}°` },
+        { icon: TbGauge, label: "Pressure", value: `${apiResponse.pressure} hPa` },
+        { icon: TbEye, label: "Visibility", value: `${apiResponse.visibility / 1000} km` },
+        { icon: TbSunrise, label: "Sunrise", value: toTime(apiResponse.sunrise) },
+        { icon: TbSunset, label: "Sunset", value: toTime(apiResponse.sunset) },
+    ];
+
     return (
         <div>
-            {/* card top */}
-            <div className="flex items-center gap-x-5">
-                {/* icon */}
-                <div>
-                    <img src={iconUrl} />
-                </div>
-                <div>
-                    {/* city name, country code */}
-                    <div className="text-2xl font-semibold">
-                        {apiResponse.city.name}, {apiResponse.city.country.countryCode}
+            {/* hero: the one gradient on the page; white text is 8:1+ on it */}
+            <section
+                aria-label={`Current weather in ${apiResponse.city.name}`}
+                className="brand-gradient px-6 py-6 text-white sm:px-8"
+            >
+                <div className="flex items-start justify-between gap-4">
+                    <div>
+                        <h2 className="flex items-center gap-1.5 text-2xl font-bold">
+                            <TbMapPin aria-hidden="true" className="shrink-0" />
+                            {apiResponse.city.name}, {apiResponse.city.country.countryCode}
+                        </h2>
+                        <p className="mt-1 text-sm text-white/85">Last updated {apiResponse.updatedOn}</p>
                     </div>
-                    {/* date */}
-                    <div>Last Updated: {apiResponse.updatedOn}</div>
+                    {/* favourite star: only on the Live Weather page */}
+                    {currentUser && (
+                        <button
+                            type="button"
+                            onClick={addFavourite}
+                            disabled={saving}
+                            aria-pressed={isFavourite}
+                            aria-label={isFavourite ? `${apiResponse.city.name} is in your favourites` : `Add ${apiResponse.city.name} to favourites`}
+                            title={isFavourite ? "Already in your favourites" : "Add to favourites"}
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-2xl transition-colors hover:bg-white/25 disabled:opacity-50"
+                        >
+                            {isFavourite ? (
+                                <TbStarFilled aria-hidden="true" className="text-yellow-300" />
+                            ) : (
+                                <TbStar aria-hidden="true" />
+                            )}
+                        </button>
+                    )}
                 </div>
-                {/* favourite star: yellow when the city is already a favourite */}
-                {currentUser && (
-                    <button
-                        type="button"
-                        onClick={addFavourite}
-                        disabled={saving}
-                        title={isFavourite ? "Already in your favourites" : "Add to favourites"}
-                        className={`ml-auto text-4xl transition ${isFavourite ? "text-yellow-400" : "text-white hover:text-yellow-200"}`}
-                    >
-                        <AiFillStar />
+
+                <div className="mt-6 flex items-center justify-between gap-4">
+                    <div>
+                        <p className="text-7xl font-light leading-none sm:text-8xl">
+                            {Math.round(apiResponse.temp)}°<span className="text-4xl align-top sm:text-5xl">C</span>
+                        </p>
+                        <p className="mt-3 text-lg font-medium capitalize">{apiResponse.description}</p>
+                        <p className="text-sm text-white/85">
+                            H {Math.round(apiResponse.tempMax)}° · L {Math.round(apiResponse.tempMin)}° · Clouds {apiResponse.cloudsAll}%
+                        </p>
+                    </div>
+                    <WeatherIcon code={apiResponse.icon} aria-hidden="true" className="shrink-0 text-8xl sm:text-9xl" />
+                </div>
+            </section>
+
+            {/* details */}
+            <div className="px-6 py-6 sm:px-8">
+                <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {stats.map(({ icon: Icon, label, value }) => (
+                        <div key={label} className="rounded-2xl bg-mist p-3">
+                            <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
+                                <Icon aria-hidden="true" className="text-base text-grape" />
+                                {label}
+                            </dt>
+                            <dd className="mt-1 text-lg font-semibold text-ink">{value}</dd>
+                        </div>
+                    ))}
+                </dl>
+                <p className="mt-3 text-xs text-muted">
+                    Lat {apiResponse.city.latitude} · Lon {apiResponse.city.longitude}
+                </p>
+
+                {/* AI feature buttons */}
+                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                    <button type="button" onClick={() => setOverlay("summary")} className="btn-secondary">
+                        <TbFileText aria-hidden="true" className="text-lg" />
+                        Weather Summary
                     </button>
-                )}
-            </div>
-            {/* card body */}
-            <div className="my-8">
-                <div className="flex justify-center items-center">
-                    {/* temp */}
-                    <div className="text-[144px] leading-none font-light">
-                        {parseInt(apiResponse.temp)}
-                    </div>
-                    {/* celsius icon */}
-                    <div className="text-6xl">
-                        <WiCelsius />
-                    </div>
+                    <button type="button" onClick={() => setOverlay("shouldI")} className="btn-primary">
+                        <TbSparkles aria-hidden="true" className="text-lg" />
+                        Should I…?
+                    </button>
                 </div>
-                {/* weather description */}
-                <div className="capitalize text-center">
-                    {apiResponse.description}
-                    <br />
-                    {/* weather cloudiness */}
-                    Cloudiness {apiResponse.cloudsAll} %
-                </div>
-            </div>
-            {/* card bottom */}
-            <div className="max-w-[378px] mx-auto flex flex-col gap-y-6">
-                <div className="flex justify-between">
-                    <div className="flex items-center gap-x-2">
-                        {/* latitude icon */}
-                        <div className="text-[20px]">
-                            <TbWorldLatitude />
-                        </div>
-                        <div>
-                            {/* Latitude */}
-                            Latitude{" "}
-                            <span className="ml-2">{apiResponse.city.latitude} </span>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-x-2">
-                        {/* longitude icon */}
-                        <div className="text-[20px]">
-                            <TbWorldLongitude />
-                        </div>
-                        <div className="flex">
-                            {/* Longitude */}
-                            Longitude{" "}
-                            <span className="ml-2">{apiResponse.city.longitude}</span>
-                        </div>
-                    </div>
-                </div>
-                <div className="flex justify-between">
-                    <div className="flex items-center gap-x-2">
-                        {/* Visibility icon */}
-                        <div className="text-[20px]">
-                            <BsEye />
-                        </div>
-                        <div>
-                            {/* Visibility */}
-                            Visibility{" "}
-                            <span className="ml-2">{apiResponse.visibility / 1000} km</span>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-x-2">
-                        {/* icon */}
-                        <div className="text-[20px]">
-                            <BsThermometer />
-                        </div>
-                        <div className="flex">
-                            {/* Feels Like */}
-                            Feels like
-                            <div className="flex ml-2 text-3xl">
-                                {parseInt(apiResponse.feelsLike)}
-                                <WiCelsius />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div className="flex justify-between">
-                    <div className="flex items-center gap-x-2">
-                        {/* icon */}
-                        <div className="text-[20px]">
-                            <BsWater />
-                        </div>
-                        <div>
-                            {/* Humidity */}
-                            Humidity
-                            <span className="ml-2">{apiResponse.humidity} %</span>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-x-2">
-                        {/* icon */}
-                        <div className="text-[20px]">
-                            <BsWind />
-                        </div>
-                        <div>
-                            {/* Wind Speed*/}
-                            Wind Speed{" "}
-                            <span className="ml-2">{apiResponse.windSpeed} m/s</span>
-                        </div>
-                    </div>
-                </div>
-                <div className="flex justify-between">
-                    <div className="flex items-center gap-x-2">
-                        {/* icon */}
-                        <div className="text-[20px]">
-                            <BsThermometer />
-                        </div>
-                        <div className="flex">
-                            {/* Min Temp */}
-                            Min Temp
-                            <div className="flex ml-2 text-3xl">
-                                {parseInt(apiResponse.tempMin)}
-                                <WiCelsius />
-                            </div>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-x-2">
-                        {/* icon */}
-                        <div className="text-[20px]">
-                            <BsThermometer />
-                        </div>
-                        <div className="flex">
-                            {/* Max Temp */}
-                            Max Temp
-                            <div className="flex ml-2 text-3xl">
-                                {parseInt(apiResponse.tempMax)}
-                                <WiCelsius />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div className="flex justify-between">
-                    <div className="flex items-center gap-x-2">
-                        {/* icon */}
-                        <div className="text-[20px]">
-                            <WiSunrise />
-                        </div>
-                        <div className="flex">
-                            {/* Sunrise*/}
-                            Sunrise
-                            <div className="flex ml-2 text-1xl">
-                                {new Date(apiResponse.sunrise).toLocaleTimeString()}
-                            </div>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-x-2">
-                        {/* icon */}
-                        <div className="text-[20px]">
-                            <WiSunset />
-                        </div>
-                        <div className="flex">
-                            {/* Sunset */}
-                            Sunset
-                            <div className="flex ml-2 text-1xl">
-                                {new Date(apiResponse.sunset).toLocaleTimeString()}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div className="flex justify-between">
-                    <div className="flex items-center gap-x-2">
-                        {/* icon */}
-                        <div className="text-[20px]">
-                            <WiWindDeg />
-                        </div>
-                        <div className="flex">
-                            {/* Wind direction */}
-                            Wind Direction
-                            <div className="flex ml-2 text-1xl">
-                                {apiResponse.windDirection}
-                                <div className="text-3xl">
-                                    <WiDegrees />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-x-2">
-                        {/* icon */}
-                        <div className="text-[20px]">
-                            <WiBarometer />
-                        </div>
-                        <div className="flex">
-                            {/* Pressure */}
-                            Pressure
-                            <div className="flex ml-2 text-1xl">
-                                {apiResponse.pressure} hPa
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {/* AI feature buttons */}
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-                <button
-                    type="button"
-                    onClick={() => setOverlay("summary")}
-                    className="flex items-center justify-center gap-2 px-4 py-2 text-white bg-purple-700 rounded-md hover:bg-purple-600"
-                >
-                    <HiSparkles className="text-lg" />
-                    Weather Summary
-                </button>
-                <button
-                    type="button"
-                    onClick={() => setOverlay("shouldI")}
-                    className="flex items-center justify-center gap-2 px-4 py-2 text-white bg-purple-700 rounded-md hover:bg-purple-600"
-                >
-                    <HiSparkles className="text-lg" />
-                    Should I…?
-                </button>
             </div>
             {overlay === "summary" && (
                 <Overlay
@@ -314,5 +192,25 @@ const DisplayWeatherData = ({ apiResponse, currentUser }) => {
         </div>
     );
 }
+
+// OpenWeather icon codes ("10d", "01n", ...) -> flat weather icons
+// https://openweathermap.org/weather-conditions
+const weatherIconFor = (code = "") => {
+    const night = code.endsWith("n");
+    switch (code.slice(0, 2)) {
+        case "01": return night ? WiNightClear : WiDaySunny;
+        case "02": return night ? WiNightAltCloudy : WiDayCloudy;
+        case "03": return WiCloud;
+        case "04": return WiCloudy;
+        case "09": return WiShowers;
+        case "10": return WiRain;
+        case "11": return WiThunderstorm;
+        case "13": return WiSnow;
+        case "50": return WiFog;
+        default: return WiNa;
+    }
+};
+
+const WeatherIcon = ({ code, ...props }) => createElement(weatherIconFor(code), props);
 
 export default DisplayWeatherData

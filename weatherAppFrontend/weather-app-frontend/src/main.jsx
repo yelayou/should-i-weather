@@ -15,9 +15,12 @@ createRoot(document.getElementById("root")).render(
 			<Toaster
 				toastOptions={{
 					duration: 5000,
+					// ink (#2E073F) from the palette: 17:1 contrast with white text
 					style: {
-						background: "#7E0BDB",
+						background: "#2E073F",
 						color: "#fff",
+						borderRadius: "12px",
+						padding: "12px 16px",
 					},
 				}}
 			/>

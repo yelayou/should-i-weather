@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { BsTrash } from "react-icons/bs";
-import { TbWorldLatitude, TbWorldLongitude } from "react-icons/tb";
+import { TbCalendar, TbMapPin, TbTrash, TbWorldLatitude, TbWorldLongitude } from "react-icons/tb";
 import toast from "react-hot-toast";
 import { deleteFavouriteCityApi } from "../../util/ApiUtil";
 
@@ -27,37 +26,48 @@ const DisplayFavouriteCity = ({ favouriteCity, currentUser, loadOnDelete }) => {
   };
 
   return (
-    <div className="w-full sm:w-[320px] bg-black/20 backdrop-blur-[32px] rounded-2xl p-5 text-purple-900 shadow-lg">
-      <div className="flex items-start justify-between">
+    <article className="weather-card flex flex-col p-5">
+      <div className="flex items-start justify-between gap-3">
         {/* city name, country code */}
-        <div className="text-2xl font-semibold">
+        <h2 className="flex items-center gap-2 text-xl font-bold">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lilac text-grape">
+            <TbMapPin aria-hidden="true" />
+          </span>
           {city.name}, {city.country?.countryCode}
-        </div>
+        </h2>
         {loadOnDelete && (
           <button
             type="button"
             onClick={deleteCity}
             disabled={deleting}
+            aria-label={`Remove ${city.name} from favourites`}
             title="Remove from favourites"
-            className="text-xl text-purple-800 hover:text-red-600 disabled:opacity-50"
+            className="btn-icon -mt-1 -mr-2 text-muted hover:bg-red-50 hover:text-red-700"
           >
-            <BsTrash />
+            <TbTrash aria-hidden="true" />
           </button>
         )}
       </div>
-      <div className="flex items-center gap-x-2 mt-3">
-        <TbWorldLatitude />
-        Latitude <span className="ml-1">{city.latitude}</span>
-      </div>
-      <div className="flex items-center gap-x-2 mt-1">
-        <TbWorldLongitude />
-        Longitude <span className="ml-1">{city.longitude}</span>
-      </div>
+      <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+        <div className="rounded-xl bg-mist p-3">
+          <dt className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-muted">
+            <TbWorldLatitude aria-hidden="true" className="text-grape" /> Latitude
+          </dt>
+          <dd className="mt-0.5 font-semibold">{city.latitude}</dd>
+        </div>
+        <div className="rounded-xl bg-mist p-3">
+          <dt className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-muted">
+            <TbWorldLongitude aria-hidden="true" className="text-grape" /> Longitude
+          </dt>
+          <dd className="mt-0.5 font-semibold">{city.longitude}</dd>
+        </div>
+      </dl>
       {/* when the city was added to favourites */}
-      <div className="text-sm mt-3">
-        Last Updated: {new Date(favouriteCity.createdOn).toLocaleString()}
-      </div>
-    </div>
+      <p className="mt-4 flex items-center gap-1.5 text-sm text-muted">
+        <TbCalendar aria-hidden="true" />
+        Added {new Date(favouriteCity.createdOn).toLocaleString()}
+      </p>
+    </article>
   );
 };
 

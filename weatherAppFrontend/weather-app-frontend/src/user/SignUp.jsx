@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { Formik, Form, Field, ErrorMessage } from "formik";
+import { Formik, Form } from "formik";
 import * as Yup from "yup";
 
-import BPTN from "../images/BPTN.png";
 
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
-// Eye icon to display or hide password
-import { AiFillEyeInvisible, AiFillEye } from "react-icons/ai";
+import AuthLayout from "../components/Auth/AuthLayout";
+import TextInput from "../components/Auth/TextInput";
+import PasswordInput from "../components/Auth/PasswordInput";
 
 import {
   FIRSTNAME_MIN_LENGTH,
@@ -22,9 +22,6 @@ import {
 } from "../common/constants";
 import { signUpApi } from "../util/ApiUtil";
 
-const LABEL_CLASSES = "block text-purple-700 text-md mb-2 text-left";
-const INPUT_CLASSES =
-  "block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50";
 
 // Yup validations for all fields in the sign up page
 const SignupSchema = Yup.object().shape({
@@ -87,166 +84,49 @@ const Signup = () => {
   };
 
   return (
-    <Formik
-      initialValues={{
-        firstName: "",
-        lastName: "",
-        username: "",
-        email: "",
-        phone: "",
-        password: "",
-      }}
-      validationSchema={SignupSchema}
-      onSubmit={onFormSubmit}
-    >
-      <div className="flex flex-col items-center min-h-screen pt-6 sm:justify-center sm:pt-0">
-        <div>
-          <img
-            alt=""
-            className="h-20 w-20"
-            src="https://cdn-icons-png.flaticon.com/512/4052/4052984.png"
-          />
-          <h3 className="text-4xl font-bold text-purple-800">Join us !</h3>
-        </div>
-        <div className="w-full px-6 py-4 mt-6 overflow-hidden bg-white shadow-md sm:max-w-lg sm:rounded-lg">
-          <Form>
-            <div className="mt-4">
-              <label className={LABEL_CLASSES} htmlFor="firstName">
-                First Name
-              </label>
-              <div className="flex flex-col items-start">
-                <Field
-                  type="text"
-                  id="firstName"
-                  name="firstName"
-                  placeholder="Enter your first name"
-                  className={INPUT_CLASSES}
-                />
-                <div className="text-red-600 text-xs italic">
-                  <ErrorMessage name="firstName" />
-                </div>
-              </div>
+    <AuthLayout title="Create your account" subtitle="Join us to save cities and ask the AI about your plans.">
+      <Formik
+        initialValues={{
+          firstName: "",
+          lastName: "",
+          username: "",
+          email: "",
+          phone: "",
+          password: "",
+        }}
+        validationSchema={SignupSchema}
+        onSubmit={onFormSubmit}
+      >
+        {({ isSubmitting }) => (
+          <Form noValidate className="flex flex-col gap-5">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <TextInput id="firstName" label="First name" placeholder="Jane" autoComplete="given-name" />
+              <TextInput id="lastName" label="Last name" placeholder="Doe" autoComplete="family-name" />
             </div>
-            <div className="mt-4">
-              <label className={LABEL_CLASSES} htmlFor="lastName">
-                Last Name
-              </label>
-              <div className="flex flex-col items-start">
-                <Field
-                  type="text"
-                  id="lastName"
-                  name="lastName"
-                  placeholder="Enter your last name"
-                  className={INPUT_CLASSES}
-                />
-                <div className="text-red-600 text-xs italic">
-                  <ErrorMessage name="lastName" />
-                </div>
-              </div>
-            </div>
-            <div className="mt-4">
-              <label className={LABEL_CLASSES} htmlFor="username">
-                Username
-              </label>
-              <div className="flex flex-col items-start">
-                <Field
-                  type="text"
-                  id="username"
-                  name="username"
-                  placeholder="Enter your username"
-                  className={INPUT_CLASSES}
-                />
-                <div className="text-red-600 text-xs italic">
-                  <ErrorMessage name="username" />
-                </div>
-              </div>
-            </div>
-            <div className="mt-4">
-              <label className={LABEL_CLASSES} htmlFor="phone">
-                Phone
-              </label>
-              <div className="flex flex-col items-start">
-                <Field
-                  type="text"
-                  id="phone"
-                  name="phone"
-                  placeholder="Enter your phone number"
-                  className={INPUT_CLASSES}
-                />
-                <div className="text-red-600 text-xs italic">
-                  <ErrorMessage name="phone" />
-                </div>
-              </div>
-            </div>
-            <div className="mt-4">
-              <label className={LABEL_CLASSES} htmlFor="email">
-                Email
-              </label>
-              <div className="flex flex-col items-start">
-                <Field
-                  type="text"
-                  id="email"
-                  name="email"
-                  placeholder="Enter your email"
-                  className={INPUT_CLASSES}
-                />
-                <div className="text-red-600 text-xs italic">
-                  <ErrorMessage name="email" />
-                </div>
-              </div>
-            </div>
-            <div className="mt-4">
-              <label className={LABEL_CLASSES} htmlFor="password">
-                Password
-              </label>
-              <div className="flex flex-row items-start">
-                <Field
-                  type={open === false ? "password" : "text"}
-                  id="password"
-                  name="password"
-                  placeholder="Enter your password"
-                  className={INPUT_CLASSES}
-                />
-                <span className="text-2xl">
-                  {open === false ? (
-                    <AiFillEye onClick={toggle} />
-                  ) : (
-                    <AiFillEyeInvisible onClick={toggle} />
-                  )}
-                </span>
-              </div>
-              <div className="text-red-600 text-xs italic">
-                <ErrorMessage name="password" />
-              </div>
-            </div>
-            <div className="flex items-center mt-4">
-              <button
-                type="submit"
-                className="w-full px-4 py-2 tracking-wide text-white transition-colors duration-200 transform bg-purple-700 rounded-md hover:bg-purple-600 focus:outline-none focus:bg-purple-600"
-              >
-                Register
-              </button>
-            </div>
+            <TextInput id="username" label="Username" placeholder="Choose a username" autoComplete="username" />
+            <TextInput id="phone" label="Phone" type="tel" placeholder="Enter your phone number" autoComplete="tel" />
+            <TextInput id="email" label="Email" type="email" placeholder="you@example.com" autoComplete="email" />
+            <PasswordInput
+              id="password"
+              label="Password"
+              placeholder="Create a password"
+              visible={open}
+              onToggle={toggle}
+            />
+            <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
+              {isSubmitting ? "Creating account…" : "Sign up"}
+            </button>
           </Form>
+        )}
+      </Formik>
 
-          <div className="mt-4 text-grey-600">
-            Already have an account?{" "}
-            <span>
-              <Link to="/login" className="text-purple-600 hover:underline">
-                Log in
-              </Link>
-            </span>
-          </div>
-
-          <div className="my-6 space-y-2">
-            <div className="flex items-center justify-center w-full p-2 space-x-4 border rounded-md focus:ring-2 focus:ring-offset-1 dark:border-gray-400 focus:ring-violet-400">
-              <p>Powered by</p>
-              <img className="bptn-logo" src={BPTN} alt="BPTN" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </Formik>
+      <p className="mt-6 text-center text-muted">
+        Already have an account?{" "}
+        <Link to="/login" className="text-link">
+          Log in
+        </Link>
+      </p>
+    </AuthLayout>
   );
 };
 

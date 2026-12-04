@@ -1,4 +1,6 @@
-import { Formik, Form, Field, ErrorMessage } from "formik";
+import { Formik, Form } from "formik";
+import AuthLayout from "../components/Auth/AuthLayout";
+import TextInput from "../components/Auth/TextInput";
 import * as Yup from "yup";
 
 import toast from "react-hot-toast";
@@ -30,75 +32,42 @@ const ResetEmailLink = () => {
   };
 
   return (
-    <Formik
-      initialValues={{
-        email: "",
-      }}
-      validationSchema={ResetEmailSchema}
-      onSubmit={onFormSubmit}
+    <AuthLayout
+      title="Forgot your password?"
+      subtitle="Enter your email and we'll send you a link to reset it."
     >
-      <div className="flex flex-col items-center min-h-screen pt-6 sm:justify-center sm:pt-0">
-        <div>
-          <img
-            alt=""
-            className="h-20 w-20"
-            src="https://cdn-icons-png.flaticon.com/512/4052/4052984.png"
-          />
-          <h3 className="text-4xl font-bold text-purple-800">
-            Forgot Password?
-          </h3>
-        </div>
-        <div className="w-full px-6 py-4 mt-6 overflow-hidden bg-white shadow-md sm:max-w-lg sm:rounded-lg">
-          <Form>
-            <div className="mt-4">
-              <label
-                className="block text-purple-700 text-md mb-2 text-left"
-                htmlFor="email"
-              >
-                Enter your email
-              </label>
-              <div className="flex flex-col items-start">
-                <Field
-                  type="text"
-                  id="email"
-                  name="email"
-                  placeholder="Enter Email"
-                  className="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
-                />
-                <div className="text-red-600 text-xs italic">
-                  <ErrorMessage name="email" />
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center mt-4">
-              <button
-                type="submit"
-                className="w-full px-4 py-2 tracking-wide text-white transition-colors duration-200 transform bg-purple-700 rounded-md hover:bg-purple-600 focus:outline-none focus:bg-purple-600"
-              >
-                Send Password Reset Link
-              </button>
-            </div>
+      <Formik
+        initialValues={{
+          email: "",
+        }}
+        validationSchema={ResetEmailSchema}
+        onSubmit={onFormSubmit}
+      >
+        {({ isSubmitting }) => (
+          <Form noValidate className="flex flex-col gap-5">
+            <TextInput id="email" label="Email" type="email" placeholder="you@example.com" autoComplete="email" />
+            <button type="submit" disabled={isSubmitting} className="btn-primary w-full">
+              {isSubmitting ? "Sending…" : "Send reset link"}
+            </button>
           </Form>
-          <div className="mt-4 text-grey-600">
-            Don't have an account?{" "}
-            <span>
-              <Link to="/signup" className="text-purple-600 hover:underline">
-                Sign up
-              </Link>
-            </span>
-          </div>
-          <div className="mt-4 text-grey-600">
-            Already have an account?{" "}
-            <span>
-              <Link to="/login" className="text-purple-600 hover:underline">
-                Log in
-              </Link>
-            </span>
-          </div>
-        </div>
+        )}
+      </Formik>
+
+      <div className="mt-6 flex flex-col gap-2 text-center text-muted">
+        <p>
+          Remembered it?{" "}
+          <Link to="/login" className="text-link">
+            Log in
+          </Link>
+        </p>
+        <p>
+          Don't have an account?{" "}
+          <Link to="/signup" className="text-link">
+            Sign up
+          </Link>
+        </p>
       </div>
-    </Formik>
+    </AuthLayout>
   );
 };
 

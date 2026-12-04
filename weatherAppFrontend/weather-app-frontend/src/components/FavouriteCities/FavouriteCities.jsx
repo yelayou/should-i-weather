@@ -46,15 +46,21 @@ const FavouriteCities = ({ currentUser }) => {
   }
 
   return (
-    <div className="flex flex-wrap items-stretch justify-center gap-6 p-8">
-      {favouriteCities.map((favouriteCity) => (
-        <DisplayFavouriteCity
-          key={favouriteCity.favouriteCityId}
-          favouriteCity={favouriteCity}
-          currentUser={currentUser}
-          loadOnDelete={loadFavouriteCities}
-        />
-      ))}
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+      <h1 className="text-2xl font-bold text-ink sm:text-3xl">Favourite cities</h1>
+      <p className="mt-1 text-muted">
+        {favouriteCities.length} saved {favouriteCities.length === 1 ? "city" : "cities"}
+      </p>
+      <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {favouriteCities.map((favouriteCity) => (
+          <DisplayFavouriteCity
+            key={favouriteCity.favouriteCityId}
+            favouriteCity={favouriteCity}
+            currentUser={currentUser}
+            loadOnDelete={loadFavouriteCities}
+          />
+        ))}
+      </div>
     </div>
   );
 };

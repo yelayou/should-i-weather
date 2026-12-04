@@ -1,14 +1,43 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   Design tokens
+   Palette from colorhunt.co/palette/2e073f7a1cacad49e1ebd3f8
+   Contrast against white (WCAG AA needs 4.5:1 for normal text):
+     ink    #2E073F  17.2:1  headings, body text
+     grape  #7A1CAC   8.1:1  primary buttons, links, active states
+     orchid #AD49E1   4.4:1  NOT for normal text: focus rings, icons, accents
+     lilac  #EBD3F8           borders, chips, subtle fills
+     mist   #F8F1FD           page background (minimal, flat)
+   muted   #5B4A66   8.0:1  secondary text
+   ------------------------------------------------------------------ */
+@theme {
+  --color-ink: #2e073f;
+  --color-grape: #7a1cac;
+  --color-orchid: #ad49e1;
+  --color-lilac: #ebd3f8;
+  --color-mist: #f8f1fd;
+  --color-muted: #5b4a66;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", sans-serif;
+
+  /* Shake animation for the weather search bar (used as animate-shake) */
+  --animate-shake: shake 0.5s ease-in-out;
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+  }
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  /* one sky image stretched over the whole window (no tiling), staying put while the page scrolls */
-  background: url(./images/sky.png) center / cover no-repeat fixed;
+  /* minimal, flat background; colour is reserved for content */
+  @apply bg-mist font-sans text-ink;
 }
 
 /* the app fills at least the window; pages use flex-1 to take the space left under the header */
@@ -19,23 +48,104 @@ body {
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
     monospace;
 }
-/* "Powered by" BPTN logo: the logo is light, so give it a dark backdrop */
-@layer components {
-  .bptn-logo {
-    @apply w-20 h-10 p-1 bg-gray-700 rounded;
+
+/* Keyboard users always see where they are (WCAG 2.4.7).
+   Only for keyboard focus, so mouse clicks don't leave rings behind.
+   In @layer base so a utility like focus:outline-none can still opt an element
+   out when its container shows focus instead (e.g. the search bar). */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-orchid);
+    outline-offset: 2px;
+    border-radius: 6px;
   }
 }
 
-/* Shake animation for the weather search bar (used as animate-shake) */
-@theme {
-  --animate-shake: shake 0.5s ease-in-out;
+/* Respect "reduce motion" in the OS (WCAG 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 
-  @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    20%, 60% { transform: translateX(-8px); }
-    40%, 80% { transform: translateX(8px); }
+/* ------------------------------------------------------------------
+   Shared components: use these instead of repeating long class lists
+   ------------------------------------------------------------------ */
+@layer components {
+  /* "Powered by" BPTN logo: the logo is light, so give it a dark backdrop */
+  .bptn-logo {
+    @apply w-20 h-10 p-1 bg-ink rounded;
+  }
+
+  /* the one gradient in the app: deep plum -> grape. White text stays above
+     8:1 contrast across the whole gradient.
+     Angle defaults to 135deg; override per element with [--gradient-angle:160deg]. */
+  .brand-gradient {
+    background-image: linear-gradient(var(--gradient-angle, 135deg), var(--color-ink) 0%, var(--color-grape) 100%);
+  }
+
+  /* plain white surface for any card or panel */
+  .card {
+    @apply bg-white border border-lilac rounded-3xl shadow-sm;
+  }
+
+  /* shared look for every weather card (Live Weather, History, Favourite Cities) */
+  .weather-card {
+    @apply bg-white border border-lilac rounded-3xl shadow-sm text-ink;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-grape px-5 py-2.5
+      font-semibold text-white transition-colors hover:bg-ink
+      disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-lilac bg-white
+      px-5 py-2.5 font-semibold text-grape transition-colors hover:bg-lilac
+      disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  /* square icon-only button; always give it an aria-label */
+  .btn-icon {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl
+      text-grape transition-colors hover:bg-lilac disabled:opacity-50;
+  }
+
+  .form-label {
+    @apply mb-1.5 block text-sm font-semibold text-ink;
+  }
+
+  .form-input {
+    @apply block w-full rounded-xl border border-lilac bg-white px-4 py-2.5 text-ink
+      placeholder:text-muted/70 transition-colors
+      focus:border-grape focus:ring-2 focus:ring-orchid/40;
+  }
+
+  /* inputs show focus with a grape border + ring (8:1), so skip the global outline */
+  .form-input:focus-visible {
+    outline: none;
+  }
+
+  .form-error {
+    @apply mt-1 text-sm text-red-700;
+  }
+
+  .text-link {
+    @apply font-semibold text-grape underline-offset-4 hover:underline;
+  }
+
+  /* small rounded label, e.g. example questions */
+  .chip {
+    @apply rounded-full border border-lilac bg-white px-3 py-1.5 text-sm font-medium text-grape
+      transition-colors hover:bg-lilac disabled:opacity-50;
   }
 }

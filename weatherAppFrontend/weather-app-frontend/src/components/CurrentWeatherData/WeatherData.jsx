@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 
-// Import the IoMdSearch icon from the react-icons/io library to be used in search bar
-import { IoMdSearch } from "react-icons/io";
+// flat icons for the search bar and the error banner
+import { TbAlertTriangle, TbSearch } from "react-icons/tb";
 
 // Import the LoadingIndicator component to be used when weather data is being loaded
 import LoadingIndicator from "../LoadingIndicator/LoadingIndicator";
@@ -115,46 +115,53 @@ const WeatherData = ({ currentUser }) => {
   }
 
   return (
-    <div className="w-full flex-1 flex flex-col items-center justify-center px-4 py-6 lg:px-0">
-      {errorMsg && (
-        <div className="w-full max-w-[90vw] lg:max-w-[450px] bg-purple-800 text-white absolute z-50 top-2 lg:top-30 p-3 capitalize rounded-md shadow-lg">
-          {errorMsg}
-        </div>
-      )}
-      {/* form */}
-      <form
-        onSubmit={handleSubmit}
-        className={`${
-          animate ? "animate-shake" : "animate-none"
-        } h-16 bg-black/30 w-full max-w-[700px] rounded-full backdrop-blur-[32px] mb-6`}
-      >
-        <div className="h-full relative flex items-center justify-between p-2">
-          <input
-            onChange={handleInput}
-            value={inputValue}
-            className="flex-1 bg-transparent outline-none placeholder:text-white text-white text-[15px] font-light pl-6 h-full"
-            type="text"
-            placeholder="Search by city"
-          />
-          <button
-            type="submit"
-            className="bg-purple-700 hover:bg-purple-600 focus:bg-purple-600 w-20 h-12 rounded-full flex justify-center items-center transition"
+    <div className="w-full flex-1 flex flex-col items-center px-4 py-8">
+      <div className="w-full max-w-[720px]">
+        {/* role="alert" makes screen readers announce the error */}
+        {errorMsg && (
+          <div
+            role="alert"
+            className="mb-4 flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 font-medium text-red-800"
           >
-            <IoMdSearch className="text-2xl text-white" />
-          </button>
-        </div>
-      </form>
-      {/* card */}
-      <div className="w-full max-w-[700px] bg-black/20 min-h-[400px] text-purple-900 backdrop-blur-[80px] rounded-[32px] py-8 px-3">
-        {loading ? (
-          <div className="w-full h-full flex justify-center items-center">
-            <LoadingIndicator />
-          </div>
-        ) : (
-          <div>
-            <DisplayWeatherData apiResponse={data} currentUser={currentUser} />
+            <TbAlertTriangle className="shrink-0 text-xl" aria-hidden="true" />
+            <span className="first-letter:uppercase">{errorMsg}</span>
           </div>
         )}
+        {/* search */}
+        <form
+          onSubmit={handleSubmit}
+          role="search"
+          className={`${
+            animate ? "animate-shake" : "animate-none"
+          } mb-6 flex items-center gap-2 rounded-2xl border border-lilac bg-white p-2 shadow-sm focus-within:border-grape focus-within:ring-2 focus-within:ring-orchid/40`}
+        >
+          <label htmlFor="city-search" className="sr-only">
+            Search weather by city
+          </label>
+          <TbSearch className="ml-3 shrink-0 text-xl text-muted" aria-hidden="true" />
+          <input
+            id="city-search"
+            onChange={handleInput}
+            value={inputValue}
+            className="h-11 flex-1 bg-transparent text-ink placeholder:text-muted focus:outline-none"
+            type="text"
+            placeholder="Search by city, e.g. Paris"
+            autoComplete="off"
+          />
+          <button type="submit" className="btn-primary">
+            Search
+          </button>
+        </form>
+        {/* card */}
+        <div className="weather-card min-h-[400px] overflow-hidden">
+          {loading ? (
+            <div className="flex min-h-[400px] items-center justify-center">
+              <LoadingIndicator />
+            </div>
+          ) : (
+            <DisplayWeatherData apiResponse={data} currentUser={currentUser} />
+          )}
+        </div>
       </div>
     </div>
   );

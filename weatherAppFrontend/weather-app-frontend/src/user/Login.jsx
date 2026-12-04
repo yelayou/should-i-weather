@@ -1,10 +1,11 @@
 import { useState, useContext} from "react";
-import { Formik, Form, Field, ErrorMessage } from "formik";
+import { Formik, Form } from "formik";
 import * as Yup from "yup";
-import BPTN from "../images/BPTN.png";
 import toast from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
-import { AiFillEye, AiFillEyeInvisible } from "react-icons/ai";
+import AuthLayout from "../components/Auth/AuthLayout";
+import TextInput from "../components/Auth/TextInput";
+import PasswordInput from "../components/Auth/PasswordInput";
 import {
 	USERNAME_MIN_LENGTH,
 	USERNAME_MAX_LENGTH,
@@ -50,120 +51,54 @@ const Login = () => {
 	});
 
 	return (
-		<Formik
-			initialValues={{
-				username: "",
-				password: "",
-			}}
-			validationSchema={loginSchema}
-			onSubmit={onFormSubmit}
+		<AuthLayout
+			title="Welcome back"
+			subtitle="Everything you need to know about the weather, one glance away."
 		>
-			<div className="flex flex-col items-center min-h-screen pt-6 sm:justify-center sm:pt-0 b">
-				<div>
-					<img
-						alt=""
-						className="h-20 w-20"
-						src="https://cdn-icons-png.flaticon.com/512/4052/4052984.png"
-					/>
-					<h3 className="text-4xl text-purple-800 font-bold text-center">
-						Welcome to Weather app
-					</h3>
-				</div>
-				<h4 className="text-2xl text-black-600">
-					Everything you need to know about weather is only one glance away now!
-				</h4>
-				<div className="w-full px-6 py-4 mt-6 overflow-hidden bg-white shadow-md sm:max-w-lg sm:rounded-lg">
-					<Form>
-						<div className="mt-4">
-							<label
-								className="block text-purple-700 text-md mb-2 text-left"
-								htmlFor="username"
-							>
-								Username
-							</label>
-
-							<div className="flex flex-col items-start">
-								<Field
-									type="text"
-									id="username"
-									name="username"
-									placeholder="Enter your username"
-									className="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
-								/>
-								<div className="text-red-600 text-xs italic">
-									{" "}
-									<ErrorMessage name="username" />
-								</div>
+			<Formik
+				initialValues={{
+					username: "",
+					password: "",
+				}}
+				validationSchema={loginSchema}
+				onSubmit={onFormSubmit}
+			>
+				{({ isSubmitting }) => (
+					<Form noValidate className="flex flex-col gap-5">
+						<TextInput
+							id="username"
+							label="Username"
+							placeholder="Enter your username"
+							autoComplete="username"
+						/>
+						<div>
+							<PasswordInput
+								id="password"
+								label="Password"
+								placeholder="Enter your password"
+								visible={open}
+								onToggle={toggle}
+							/>
+							<div className="mt-2 text-right">
+								<Link to="/resetEmailLink" className="text-link text-sm">
+									Forgot password?
+								</Link>
 							</div>
 						</div>
-
-						<div className="mt-4">
-							<label
-								className="block text-purple-700 text-md mb-2 text-left"
-								htmlFor="password"
-							>
-								Password
-							</label>
-
-							<div className="flex flex-row items-start">
-								<Field
-									type={open === false ? "password" : "text"}
-									id="password"
-									name="password"
-									placeholder="Enter your password"
-									className="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
-								/>
-								<span className="text-2xl">
-									{open === false ? (
-										<AiFillEye onClick={toggle} />
-									) : (
-										<AiFillEyeInvisible onClick={toggle} />
-									)}
-								</span>
-							</div>
-							<div className="text-red-600 text-xs italic">
-								{" "}
-								<ErrorMessage name="password" />
-							</div>
-						</div>
-
-						<Link
-							to="/resetEmailLink"
-							className="text-xs text-purple-600 hover:underline"
-						>
-							Forgot Password?
-						</Link>
-						<div className="flex items-center mt-4">
-							<button type="submit" className="w-full px-4 py-2 tracking-wide text-white transition-colors duration-200 transform bg-purple-700 rounded-md hover:bg-purple-600 focus:outline-none focus:bg-purple-600">
-								Login
-							</button>
-						</div>
+						<button type="submit" disabled={isSubmitting} className="btn-primary w-full">
+							{isSubmitting ? "Logging in…" : "Log in"}
+						</button>
 					</Form>
+				)}
+			</Formik>
 
-					<div className="flex items-center w-full my-4">
-						<hr className="w-full" />
-						<p className="px-3 ">OR</p>
-						<hr className="w-full" />
-					</div>
-
-					<div className="mt-4 text-grey-600">
-						Dont have an account?{" "}
-						<span>
-							<Link to="/signup" className="text-purple-600 hover:underline">
-								Sign up
-							</Link>
-						</span>
-					</div>
-
-					<div className="my-6 space-y-2">
-						<div className="flex items-center justify-center w-full p-2 space-x-4 border rounded-md focus:ring-2 focus:ring-offset-1 dark:border-gray-400 focus:ring-violet-400">
-							<p>Powered by</p>
-							<img className="bptn-logo" src={BPTN} alt="BPTN" />
-						</div>
-					</div>
-				</div>
-			</div>
-		</Formik>
+			<p className="mt-6 text-center text-muted">
+				Don't have an account?{" "}
+				<Link to="/signup" className="text-link">
+					Sign up
+				</Link>
+			</p>
+		</AuthLayout>
 	);
 };
 
