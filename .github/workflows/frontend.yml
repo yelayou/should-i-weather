@@ -1,0 +1,29 @@
+name: Frontend lint & build
+
+on:
+  push:
+    branches: [main]
+    paths: ["weatherAppFrontend/**", ".github/workflows/frontend.yml"]
+  pull_request:
+    paths: ["weatherAppFrontend/**", ".github/workflows/frontend.yml"]
+  workflow_dispatch:
+
+jobs:
+  frontend:
+    name: Frontend lint & build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: weatherAppFrontend/weather-app-frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: weatherAppFrontend/weather-app-frontend/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build

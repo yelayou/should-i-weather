@@ -1,0 +1,60 @@
+name: Backend tests
+
+on:
+  push:
+    branches: [main]
+    paths: ["weatherAppBackend/**", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["weatherAppBackend/**", ".github/workflows/backend.yml"]
+  workflow_dispatch:
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: weatherAppBackend/weatherApp
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      # config.yml is gitignored because it holds real secrets. The tests run on the
+      # in-memory H2 "test" profile and never call OpenWeather or send email, so
+      # placeholder values are enough here.
+      - name: Create placeholder config.yml
+        run: |
+          cat > src/main/resources/config.yml <<'YAML'
+          jwt:
+            secret: ci-placeholder-secret-not-used-outside-tests
+            expiration: 900000
+            issuer: weather-app-ci
+            audience: weather-app-ci
+            prefix: "Bearer "
+            excluded:
+              urls: /user/login,/user/signup
+          api:
+            key: ci-placeholder
+            base:
+              url: https://api.openweathermap.org/data/2.5/weather
+          client:
+            url: http://localhost:5173
+            email:
+              verify:
+                param: verify
+                expiration: 86400000
+              reset:
+                param: reset
+                expiration: 600000
+          h2:
+            server:
+              params: -tcp,-tcpAllowOthers,-tcpPort,9091
+          YAML
+
+      - name: Run tests
+        run: ./mvnw -B test
