@@ -18,7 +18,7 @@ const AuthLayout = ({ title, subtitle, children }) => {
 
 			<div className="mt-6 flex items-center gap-3 text-sm text-muted">
 				<span>Powered by</span>
-				<img className="bptn-logo" src={BPTN} alt="BPTN" />
+				<img className="bptn-logo" src={BPTN} alt="Obsidi" />
 			</div>
 		</main>
 	);

@@ -82,7 +82,7 @@ code {
 @layer components {
   /* "Powered by" BPTN logo: the logo is light, so give it a dark backdrop */
   .bptn-logo {
-    @apply w-20 h-10 p-1 bg-ink rounded;
+    @apply h-7 w-auto px-2 py-1.5 bg-ink rounded;
   }
 
   /* the one gradient in the app: deep plum -> grape. White text stays above
