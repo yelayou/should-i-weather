@@ -53,7 +53,6 @@ The code is in [`src/common/shouldIPrompt.js`](weatherAppFrontend/weather-app-fr
 ├── weatherAppFrontend/
 │   └── weather-app-frontend/  # React + Vite client
 └── docs/
-    ├── WeatherApp_ERD.png     # Entity Relationship Diagram
     ├── FavoriteCity.png       # FavouriteCity table diagram
     └── favoriteCity.sql       # FavouriteCity table schema
 ```
@@ -146,8 +145,6 @@ The backend tests need a `config.yml`. In CI it's created with placeholder value
 ## Database design
 
 The app uses a PostgreSQL database named `weatherDB` with five tables: **Country**, **City**, **User**, **Weather** and **FavouriteCity**.
-
-![WeatherApp ERD](docs/WeatherApp_ERD.png)
 
 | Table   | Purpose | Keys |
 |---------|---------|------|
