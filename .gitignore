@@ -1,0 +1,19 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor / IDE files
+.project
+.classpath
+.settings/
+.idea/
+.vscode/
+*.iml
+
+# Local secrets (also covered by the sub-project .gitignore files)
+.env
+.env.local
+config.yml
+
+# Local tooling
+.github/modernize/
