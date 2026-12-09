@@ -5,6 +5,8 @@
 
 An AI-powered weather app. Instead of only showing numbers, it helps you decide: ask **"Should I…?"** and get a yes, no or maybe based on the real forecast for your city.
 
+![The "Should I…?" dialog answering "Can I bike to work at 5pm?" in Toronto with a "Yes", high confidence, the reason and a tip](docs/should-i-screenshot.jpg)
+
 Built with React, Tailwind CSS and Spring Boot as the Obsidi Academy Cohort 11 capstone project (Team 5). The original team repository is [TheCodeLady/capstone-cohort11-team5](https://github.com/TheCodeLady/capstone-cohort11-team5).
 
 ## Features
@@ -53,6 +55,7 @@ The code is in [`src/common/shouldIPrompt.js`](weatherAppFrontend/weather-app-fr
 ├── weatherAppFrontend/
 │   └── weather-app-frontend/  # React + Vite client
 └── docs/
+    ├── should-i-screenshot.jpg # README screenshot of "Should I…?"
     ├── FavoriteCity.png       # FavouriteCity table diagram
     └── favoriteCity.sql       # FavouriteCity table schema
 ```
